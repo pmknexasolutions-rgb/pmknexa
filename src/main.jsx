@@ -9,3 +9,4 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>
 )
 import './pages.css'
+import './compact.css'

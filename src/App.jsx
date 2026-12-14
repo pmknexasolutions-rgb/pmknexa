@@ -1,3 +1,4 @@
+import { Metrics, usePageMotion } from './Motion'
 import { useState, useEffect } from 'react'
 import { services } from './services'
 import { offers, projects, articles, jobs, social, benefits, steps } from './content'
@@ -45,7 +46,7 @@ function Hero() {
         <h1>Grow Your<br />Business With <em>PMK</em>
           <br />
           <span>Nexa Solutions<svg viewBox="0 0 380 34" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M10 8Q-25 32 154 27T365 4M18 12Q-14 34 125 31" stroke="#74d044" fill="none" strokeWidth="3"/>
+              <path d="M10 8Q-25 32 154 27T365 4M18 12Q-14 34 125 31" pathLength="1" stroke="#74d044" fill="none" strokeWidth="3"/>
             </svg>
           </span>
         </h1>
@@ -53,7 +54,7 @@ function Hero() {
         <div className="actions">
           <a className="btn" href="#services">Explore services</a>
           <a href="#about">
-            <i>→</i> About us</a>
+            <i aria-hidden="true">→</i> About us</a>
         </div>
       </div>
       <img className="art" src={hero} alt="Two business partners shaking hands" />
@@ -65,9 +66,9 @@ const routes = {home:'Home',about:'About',services:'Services',work:'Our Work',ca
 const projectIndex = [2,3,4,1,0]
 const unique = list => ['All', ...new Set(list)]
 
-function Intro({label,title,children,scene}) {
+function Intro({label,title,children,scene,heading:Heading='h1'}) {
   return <section className="intro wrap">
-    <div><div className="label">{label}</div><h1>{title}</h1>{children}</div>
+    <div><div className="label">{label}</div><Heading>{title}</Heading>{children}</div>
     {scene==='team' ? <img className="teamPic" src={team} alt="Two colleagues planning a project"/> :
       <div aria-hidden="true" className={'scene s'+scene}/>}
   </section>
@@ -85,19 +86,21 @@ function Home() {
     </div>
     <section className="wrap services">
       <div className="label">Our services</div><h2>What would you like to do?</h2>
-      <div className="cards">{services.map((item,i)=>item.card &&
-        <a key={item.card} href={'#services/'+offers[i].id}><Icon index={i}/><strong>{item.card}</strong>{item.summary}</a>)}
+      <div className="cards">{services.map((item,i)=>
+        <a key={offers[i].id} href={'#services/'+offers[i].id}><Icon index={i}/><strong>{item.card || offers[i].title}</strong>{offers[i].shortDescription}</a>)}
+        <a className="planCard" href="#planner"><strong>Plan your project</strong>Combine services, choose a timeline and estimate coordination time.<span>Build a brief →</span></a>
       </div>
-      <a className="more" href="#services">Explore all five services →</a>
     </section>
-    <div className="white"><Intro scene="team" label="About PMK Nexa" title={<>Your growth.<br/><em>Our network.</em></>}>
-      <p>One team coordinates your suppliers, specialists and deadlines. Based in Visakhapatnam and Rajam, we work with businesses and professionals across India.</p>
+    <div className="white"><Intro heading="h2" scene="team" label="About PMK Nexa" title={<>Your growth.<br/><em>Our network.</em></>}>
+      <p>Our network brings businesses, professionals and vendors together. One team coordinates your suppliers, specialists and deadlines. Based in Visakhapatnam and Rajam, we work with businesses and professionals across India.</p>
       <a className="btn" href="#about">Meet PMK</a>
     </Intro></div>
+    <Metrics/>
     <section className="wrap space"><div className="label">Selected work</div><h2>From the stage to the cloud</h2>
       <Projects compact/><a className="more" href="#work">See all projects →</a>
     </section>
-    <div className="tint"><Intro scene={2} label="Careers" title="Build your career with PMK.">
+    <Process/>
+    <div className="tint"><Intro heading="h2" scene={2} label="Careers" title="Build your career with PMK.">
       <p>Explore internships and full-time roles in technology, events, marketing and business development.</p><a className="btn" href="#careers">Browse roles</a>
     </Intro></div>
   </>
@@ -112,20 +115,25 @@ function Process(){
 function About(){
   return <>
     <Intro scene="team" label="About us" title={<>One network.<br/><em>Five capabilities.</em></>}>
-      <p>PMK Nexa Solutions Private Limited brings businesses, vendors and professionals together. Our team takes responsibility for matching the right specialists to each brief, setting service standards and tracking delivery.</p>
+      <p>PMK Nexa Solutions Private Limited connects businesses with regional specialists across India. We coordinate business development, vendor sourcing, events, technology and marketing under one project lead.</p>
       <a className="btn" href="#work">Explore our work</a>
     </Intro>
-    <div className="wrap metrics">{[['150+','Commercial projects'],['99.4%','SLA adherence'],['50+','Network partners'],['12+','Operating hubs']].map(([n,l])=><div key={l}><b>{n}</b>{l}</div>)}</div>
+    <Metrics/>
     <section className="wrap space split"><div>{import.meta.env.VITE_FOUNDER && <img src={import.meta.env.VITE_FOUNDER} alt="Prasanna Korikana" className="founderPhoto"/>}<div className="label">Leadership</div><h2>Prasanna Korikana</h2><strong>Founder & CEO</strong><p>Entrepreneur and operations strategist Prasanna Korikana leads PMK’s work in business development, vendor partnerships, events, technology and digital marketing.</p><a href="#contact/Leadership" className="more">Contact the founder’s office →</a></div>
       
-      <div className="panel"><h3>PMK Nexa Solutions Private Limited</h3><p>Incorporated on 20 April 2026 in Srikakulam district, Andhra Pradesh, India.</p><p>Our teams check supplier credentials, set out responsibilities in service-level agreements and track milestones with a single project contact.</p></div>
+      <div className="panel"><div className="label">Company profile</div><h3>PMK Nexa Solutions Private Limited</h3><p>Incorporated on 20 April 2026 in Srikakulam district, Andhra Pradesh, India.</p><p>Our teams check supplier credentials, set out responsibilities in service-level agreements and track milestones with a single project contact.</p></div>
     </section>
     <section className="wrap"><div className="label">Why PMK</div><h2>What you can expect</h2>
       {benefits.map(b=><details key={b.title}><summary>{b.title}</summary><p>{b.description}</p></details>)}
     </section>
     <Process/>
     <section className="wrap space"><div className="label">Our ecosystem</div><h2>Technology and business networks</h2>
-      <p className="wide">AWS Partner Network · Google Cloud · Microsoft for Startups · Razorpay Connect · Zoho Enterprise · HubSpot · Tata Tele Business · InfoEdge</p>
+      <div className="networks">{[
+        ['AWS Partner Network','Cloud infrastructure'],['Google Cloud','Enterprise AI and scaling'],
+        ['Microsoft for Startups','Startup support'],['Razorpay Connect','Payments'],
+        ['Zoho Enterprise','Business software'],['HubSpot','Marketing automation'],
+        ['Tata Tele Business','Telecommunications'],['InfoEdge','Recruitment']
+      ].map(([name,area])=><div key={name}><strong>{name}</strong><small>{area}</small></div>)}</div>
     </section>
   </>
 }
@@ -140,7 +148,7 @@ function Services({id}){
     </Intro>
     <section className="wrap catalogue">
       <aside>{offers.map((s,n)=><a key={s.id} aria-current={i===n?'true':undefined} href={'#services/'+s.id}><Icon index={n}/>{services[n].label}</a>)}</aside>
-      <div><div className="label">Service overview</div><h2>{service.title}</h2><p>{services[i].description}</p>
+      <div key={service.id} className="scope"><div className="label">Service overview</div><h2>{service.title}</h2><p>{service.description}</p>
         <ul>{service.capabilities.map(c=><li key={c}>{c}</li>)}</ul>
         <a className="btn" href={'#contact/'+service.id}>Discuss this service</a></div>
     </section>
@@ -151,6 +159,8 @@ function Services({id}){
     </section>
   </>
 }
+
+const benchmarks = ['25–35% less sourcing time','15–20% lower procurement costs','100% SLA target','2.5× development speed','140%+ lead growth']
 
 function Planner(){
   const [chosen,choose]=useState([2,3])
@@ -164,6 +174,11 @@ function Planner(){
     <div><div className="label">Project planner</div><h1>Shape your <em>brief.</em></h1>
       <p>Select the teams you need and estimate how much time you could save by coordinating them together.</p>
       {offers.map((s,i)=><label key={s.id} className="check"><input type="checkbox" checked={chosen.includes(i)} onChange={()=>choose(chosen.includes(i)?chosen.filter(n=>n!==i):[...chosen,i])}/>{s.title}</label>)}
+      <details className="benchmarks">
+        <summary>Service benchmarks</summary>
+        <small>PMK’s indicative targets vary by project. They are separate from the estimate you enter here.</small>
+        <ul>{benchmarks.map((text,i)=><li key={text}><strong>{services[i].label}</strong> · {text}</li>)}</ul>
+      </details>
     </div>
     <div className="panel fields">
       <label>Company size<select value={size} onChange={e=>setSize(e.target.value)}>{['Under 20 people','20–100 people','Over 100 people'].map(x=><option key={x}>{x}</option>)}</select></label>
@@ -207,10 +222,11 @@ function Work(){
 
 function Library({careers=false}){
   const [filter,setFilter]=useState('All')
+  const [track,setTrack]=useState('All')
   const [query,search]=useState('')
   const items=careers?jobs:articles
   const field=careers?'programType':'category'
-  const results=items.filter(x=>(filter==='All'||filter===x[field]) &&
+  const results=items.filter(x=>(track==='All'||x.track===track) && (filter==='All'||filter===x[field]) &&
     [x.title,x.location,x.skills,x.tags,x.track,x.excerpt,x[field]].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   return <>
     {careers?<Intro label="Careers" title={<>Find your <em>next role.</em></>} scene={2}>
@@ -221,9 +237,13 @@ function Library({careers=false}){
     </Intro>}
     <section className="wrap space">
       <h2>{careers?'Opportunities':'Articles'}</h2>
-      <input className="search" type="search" aria-label="Search" placeholder={careers?'Search by role, skill or location':'Search articles'} value={query} onChange={e=>search(e.target.value)}/>
+      <div className="searchRow"><input className="search" type="search" aria-label="Search" placeholder={careers?'Search by role, skill or location':'Search articles'} value={query} onChange={e=>search(e.target.value)}/>
+        {careers && <select aria-label="Career track" value={track} onChange={e=>setTrack(e.target.value)}>
+          {unique(jobs.map(job=>job.track)).map(t=><option key={t} value={t}>{t==='All'?'All career tracks':t}</option>)}
+        </select>}
+      </div>
       <Filters values={items.map(x=>x[field])} active={filter} change={setFilter}/>
-      {!results.length && <p>No matches. Try a different search or select All.</p>}
+      {!results.length && <p>No matches. <button className="reset" onClick={()=>{setTrack('All');setFilter('All');search('')}}>Clear filters</button></p>}
       {careers?results.map(job=><details className="job" key={job.id}>
         <summary><span><small>{job.programType} · {job.location}</small>{job.title}</span></summary>
         <strong>{job.experience} · {job.stipendOrSalary}</strong>
@@ -242,9 +262,13 @@ function Story({id}){
   if(!a)return <Library/>
   return <article className="wrap story space"><a className="more" href="#journal">← All articles</a>
     <div className="label">{a.category}</div><h1>{a.title}</h1>
-    <p>{a.author} · {a.date} · {a.readTime}</p>
+    <p>{a.author} · {a.authorRole}<br/>{a.date} · {a.readTime}</p>
+    <div className="tags">{a.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
     {a.content.split('\n').filter(Boolean).map((line,i)=>line.startsWith('### ')?<h2 key={i}>{line.slice(4)}</h2>:<p key={i}>{line.replaceAll('**','')}</p>)}
-    <a className="btn" href="#journal">More from the journal</a>
+    <h2>Related reading</h2>
+    {articles.filter(post=>post!==a).sort((x,y)=>Number(y.category===a.category)-Number(x.category===a.category)).slice(0,2).map(post=>
+      <a key={post.slug} className="related" href={'#article/'+post.slug}>{post.title} →</a>)}
+    <a className="more" href="#journal">All journal articles →</a>
   </article>
 }
 
@@ -265,7 +289,8 @@ function Contact({apply,id,brief}){
       {apply?<a href="#careers" className="more">← View all roles</a>:<>
         <a className="more" href="tel:+918688007523">+91 86880 07523</a> · <a href={social.whatsapp}>WhatsApp</a>
         <p><a href="mailto:info@pmknexasolutions.com">info@pmknexasolutions.com</a><br/><a href="mailto:pmknexasolutions@gmail.com">pmknexasolutions@gmail.com</a></p>
-        <strong>Head office</strong><p>Madhurawada, Visakhapatnam, Andhra Pradesh, India</p>
+        <p>Include your timeline, project size and expected deliverables. Our team aims to respond within 24 hours.</p>
+        <strong>Office hours</strong><p>Monday to Saturday, 9 am to 7 pm IST</p><strong>Head office</strong><p>Madhurawada, Visakhapatnam, Andhra Pradesh, India</p>
         <strong>Branch office</strong><p>Krishna Complex, first floor, Palakonda Road, Rajam, Srikakulam district, Andhra Pradesh 532127</p>
       </>}
     </div>
@@ -297,12 +322,14 @@ function Footer(){
 
 export default function App(){
   const [hash,setHash]=useState(location.hash)
+  usePageMotion(hash)
   useEffect(()=>{
     const sync=()=>setHash(location.hash)
     window.addEventListener('hashchange',sync)
     return ()=>window.removeEventListener('hashchange',sync)
   },[])
-  const [page,id,brief]=hash.slice(1).split('/')
+  const [route,id,brief]=hash.slice(1).split('/')
+  const page=({solutions:'work','our-work':'work',impact:'about',opportunities:'careers',blogs:'journal','how-we-work':'work'})[route]||route
   const current=({article:'journal',apply:'careers',planner:'services'})[page]||page||'home'
   useEffect(()=>{
     document.title=(routes[current]||'Contact')+' | PMK Nexa Solutions'

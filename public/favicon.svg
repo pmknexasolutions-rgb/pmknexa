@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#08111f" />
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#3167ff" stroke-width="1.5" stroke-opacity="0.3" />
+  
+  <!-- "P" in Electric Blue -->
+  <path d="M12 18H23C26.3137 18 29 20.6863 29 24C29 27.3137 26.3137 30 23 30H18V46H12V18Z" fill="#3167ff" />
+  <path d="M18 23V25H22.5C23.3284 25 24 24.3284 24 23.5C24 22.6716 23.3284 22 22.5 22H18V23Z" fill="#08111f" opacity="0.4" />
+  
+  <!-- "M" in Vibrant Green & Teal -->
+  <path d="M28 46V18H33.5L38 31.5L42.5 18H48V46H42.5V26.5L39.2 36.5H36.8L33.5 26.5V46H28Z" fill="#22c55e" />
+  
+  <!-- "K" in Vibrant Accent -->
+  <path d="M49 18H54V29.5L59 18H65L57.5 32L65.5 46H59.5L53.5 34.5V46H49V18Z" fill="#4ade80" />
+</svg>

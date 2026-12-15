@@ -1,3 +1,131 @@
+import founderPortrait from './assets/pmk.jpeg'
+import logoLight from './assets/logo.png'
+import logoDark from './assets/logo-dark-hires.png'
+import heroSceneLight from './assets/hero-scene-light.jpg'
+
+export const company = {
+  name: "PMK Nexa Solutions Pvt Ltd",
+  legalName: "PMK NEXA SOLUTIONS PRIVATE LIMITED",
+  shortName: "PMK NEXA SOLUTIONS",
+  tagline: "Your Growth. Our Network.",
+  supportingMessage: "One Network. Multiple Capabilities. Endless Opportunities.",
+  description: "PMK NEXA SOLUTIONS PRIVATE LIMITED establishes a powerful, reliable ecosystem that bridges the gap between enterprise needs and elite service providers.",
+  founder: "Prasanna Korikana",
+  founderTitle: "Founder & CEO",
+  founderBio: "Prasanna Korikana is an entrepreneur and operations strategist committed to building interconnected business ecosystems. Under her leadership, PMK Nexa Solutions provides integrated business development, enterprise vendor networks, high-stakes event operations, modern technical solutions, and digital marketing.",
+  founderImage: founderPortrait,
+  founderLinkedIn: "https://www.linkedin.com/in/prasanna-korikana/",
+  incorporationDate: "April 20, 2026",
+  registrationLocation: "Rajam, Srikakulam district, Andhra Pradesh, 532127",
+  executivePillars: [
+    "Transparent SLAs",
+    "Verified Supply Chains",
+    "Cloud Automation"
+  ],
+  assets: {
+    logoLight,
+    logoDark,
+    heroSceneLight
+  },
+  contact: {
+    email: "pmknexasolutions@gmail.com",
+    secondaryEmail: "info@pmknexasolutions.com",
+    phone: "+91 86880 07523",
+    whatsapp: "+91 86880 07523",
+    address: "Head Office: Vizag - Madhurawada | Branch Office: Krishna Complex (1st Floor), Palakonda Road, Rajam, Srikakulam district, Andhra Pradesh, 532127",
+    headOffice: {
+      title: "Head Office",
+      city: "Vizag (Visakhapatnam)",
+      area: "Madhurawada",
+      state: "Andhra Pradesh",
+      full: "Vizag - Madhurawada, Andhra Pradesh, India"
+    },
+    branchOffice: {
+      title: "Branch Office",
+      building: "Krishna Complex (First Floor)",
+      street: "Palakonda Road",
+      city: "Rajam",
+      district: "Srikakulam district",
+      state: "Andhra Pradesh",
+      pincode: "532127",
+      full: "Krishna Complex (First Floor), Palakonda Road, Rajam, Srikakulam district, Andhra Pradesh, 532127"
+    },
+    officeHours: "Monday - Saturday: 9:00 AM - 7:00 PM"
+  },
+  // Source config values from nexa-connect companyData.js / DataContext.jsx
+  // Note: StatsCounter.jsx & Motion.jsx currently display 99.4% SLA and 50+ partners.
+  stats: {
+    projectsCount: "150+",
+    slaAdherence: "99.8%",
+    partnersCount: "85+",
+    hubsCount: "12+"
+  }
+}
+
+export const footerMeta = {
+  copyrightText: "© 2026 PMK NEXA SOLUTIONS PRIVATE LIMITED. All rights reserved.",
+  ecosystemHeader: "// THE CONNECTED ECOSYSTEM",
+  tagline: "Your Growth. Our Network."
+}
+
+export const partners = [
+  { name: "AWS Partner Network", category: "Cloud Infrastructure" },
+  { name: "Google Cloud", category: "Enterprise AI & Scalability" },
+  { name: "Microsoft for Startups", category: "Venture Ecosystem" },
+  { name: "Razorpay Connect", category: "Payment Workflows" },
+  { name: "Zoho Enterprise", category: "Business Suite" },
+  { name: "HubSpot Certified", category: "Marketing Automation" },
+  { name: "Tata Tele Business", category: "Telecom Networks" },
+  { name: "InfoEdge Ecosystem", category: "Talent Operations" }
+]
+
+export const experienceCategories = [
+  { id: "business-growth", name: "Business Growth Projects" },
+  { id: "network-collab", name: "Network Collaborations" },
+  { id: "event-ops", name: "Event Operations" },
+  { id: "technical-proj", name: "Technical Projects" },
+  { id: "digital-campaigns", name: "Digital Marketing Campaigns" }
+]
+
+export const heroHighlights = [
+  { val: "4+", label: "Core Domains", route: "#services" },
+  { val: "Growing", label: "Partner Network", route: "#services" },
+  { val: "End-to-End", label: "Business Solutions", route: "#work" },
+  { val: "Greater", label: "Reach & Impact", route: "#about" }
+]
+
+export const hiringHighlights = [
+  { label: "HIRING STATUS", value: "Active 2026" },
+  { label: "PROGRAMS", value: "Full-Time & Intern" },
+  { label: "LOCATIONS", value: "Hybrid / Hubs" },
+  { label: "INTERNSHIP PPO", value: "Fast Absorption" }
+]
+
+export const roiEstimator = {
+  serviceOptions: [
+    { name: "Business Development", estSavings: "25-35% Sourcing Time" },
+    { name: "Vendor Network Support", estSavings: "15-20% Procurement Cost" },
+    { name: "Event Operations", estSavings: "100% SLA Guarantee" },
+    { name: "Technical Services", estSavings: "2.5x Dev Velocity" },
+    { name: "Digital Marketing", estSavings: "140%+ Lead Expansion" }
+  ],
+  teamScales: [
+    "Early Growth / Startup (< 20 Team)",
+    "Medium Enterprise (20-100 Team)",
+    "Large Institutional (> 100 Team)"
+  ],
+  timelines: [
+    "Pilot / Single Milestone (1 Month)",
+    "Quarterly (3 Months)",
+    "Annual Strategic Retainer (12 Months)"
+  ],
+  highlights: [
+    "Single Point of Contact (SPOC) Governance",
+    "On-Demand Resource & Supply Chain Scaling",
+    "Synchronized Multi-Vendor Invoicing & Tracking"
+  ]
+}
+
 export const projects = [
   {
     "id": "proj-1",
@@ -5,6 +133,7 @@ export const projects = [
     "category": "Event Operations",
     "client": "Apex Enterprise Forum",
     "year": "2026",
+    "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
     "metrics": "2,500+ Attendees · 45 Speakers · 100% SLA",
     "description": "End-to-end stage logistics, multi-camera broadcasting, sound engineering, and synchronized vendor management for a premier global technology summit.",
     "deliverables": [
@@ -20,6 +149,7 @@ export const projects = [
     "category": "Technical Projects",
     "client": "National Logistics Grid",
     "year": "2026",
+    "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80",
     "metrics": "3.2x Procurement Speed · 10k+ Suppliers",
     "description": "High-performance full-stack vendor discovery and compliance verification interface built on modern microservices and React architecture.",
     "deliverables": [
@@ -35,6 +165,7 @@ export const projects = [
     "category": "Digital Marketing Campaigns",
     "client": "Kore Retail Networks",
     "year": "2026",
+    "image": "https://images.unsplash.com/photo-1542744094-3a31f103e35f?auto=format&fit=crop&w=800&q=80",
     "metrics": "+140% Qualified Inquiries · 2.4M Reach",
     "description": "Multi-channel content strategy, LinkedIn corporate lead generation, promotional graphic designing, and performance-driven visibility pipelines.",
     "deliverables": [
@@ -50,6 +181,7 @@ export const projects = [
     "category": "Network Collaborations",
     "client": "Horizon Infra Group",
     "year": "2026",
+    "image": "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800&q=80",
     "metrics": "85+ Verified Suppliers · 100% SLA Guarantee",
     "description": "Dynamic procurement hub connecting corporate teams with verified local technical, logistical, and staging service providers.",
     "deliverables": [
@@ -65,6 +197,7 @@ export const projects = [
     "category": "Business Growth Projects",
     "client": "Andhra Enterprise Corp",
     "year": "2026",
+    "image": "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=800&q=80",
     "metrics": "₹4.8 Cr Pipeline · 18 Strategic Alliances",
     "description": "Formulated B2B commercial outreach channels and established strategic institutional alliances across coastal Andhra and Bengaluru hubs.",
     "deliverables": [
@@ -88,6 +221,8 @@ export const articles = [
     "readingTime": "4 min read",
     "author": "Prasanna Korikana",
     "authorRole": "Founder & CEO",
+    "authorAvatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
+    "image": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "How single-point vendor orchestration eliminates fragmented procurement, enforces strict QA audits, and guarantees 100% SLA compliance for modern enterprise operations.",
     "summary": "How single-point vendor orchestration eliminates fragmented procurement, enforces strict QA audits, and guarantees 100% SLA compliance for modern enterprise operations.",
     "tags": [
@@ -109,6 +244,8 @@ export const articles = [
     "readingTime": "5 min read",
     "author": "PMK Nexa Operations Desk",
     "authorRole": "Logistics Team",
+    "authorAvatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80",
+    "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "Behind the scenes of stage engineering, multi-camera live broadcasting sync, and synchronized vendor management for 2,500+ attendee conferences.",
     "summary": "Behind the scenes of stage engineering, multi-camera live broadcasting sync, and synchronized vendor management for 2,500+ attendee conferences.",
     "tags": [
@@ -130,6 +267,8 @@ export const articles = [
     "readingTime": "6 min read",
     "author": "Tech Engineering Team",
     "authorRole": "Cloud Platform Lead",
+    "authorAvatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80",
+    "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "Deploying full-stack microservices, reactive web applications, and automated lead workflows to drive operational velocity.",
     "summary": "Deploying full-stack microservices, reactive web applications, and automated lead workflows to drive operational velocity.",
     "tags": [
@@ -151,6 +290,8 @@ export const articles = [
     "readingTime": "5 min read",
     "author": "Rohan Varma",
     "authorRole": "Head of Digital Strategy",
+    "authorAvatar": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=160&q=80",
+    "image": "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "Why social impressions mean nothing without qualified pipeline velocity: our structured 3-phase inbound framework for B2B enterprises.",
     "summary": "Why social impressions mean nothing without qualified pipeline velocity: our structured 3-phase inbound framework for B2B enterprises.",
     "tags": [
@@ -172,6 +313,8 @@ export const articles = [
     "readingTime": "4 min read",
     "author": "Prasanna Korikana",
     "authorRole": "Founder & CEO",
+    "authorAvatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
+    "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "Strategic perspectives on decentralizing corporate hubs, nurturing tier-2/3 technical talent, and building local commercial ecosystems.",
     "summary": "Strategic perspectives on decentralizing corporate hubs, nurturing tier-2/3 technical talent, and building local commercial ecosystems.",
     "tags": [
@@ -193,6 +336,8 @@ export const articles = [
     "readingTime": "5 min read",
     "author": "K. Satish Kumar",
     "authorRole": "Drone Operations Specialist",
+    "authorAvatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=160&q=80",
+    "image": "https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "How LiDAR sensors and high-resolution aerial mapping cut project feasibility timelines by 75% for industrial construction and renewable installations.",
     "summary": "How LiDAR sensors and high-resolution aerial mapping cut project feasibility timelines by 75% for industrial construction and renewable installations.",
     "tags": [

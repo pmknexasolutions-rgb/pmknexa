@@ -74,7 +74,7 @@ nav a:first-child {
   font-weight:400;
   line-height:1;
 }
-button {
+header > button.menuToggle {
   display:none;
 }
 .hero {
@@ -118,7 +118,7 @@ h1 span {
   color:var(--blue);
   position:relative;
 }
-svg {
+h1 svg, .curve {
   position:absolute;
   left:36%;
   bottom:-10%;
@@ -232,7 +232,7 @@ footer .label {
 .logo {
   zoom:.8;
 }
-button {
+header > button.menuToggle {
   display:block;
   background:white;
   border:0;

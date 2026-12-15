@@ -10,3 +10,4 @@ createRoot(document.getElementById('root')).render(
 )
 import './pages.css'
 import './compact.css'
+import './enhancements.css'

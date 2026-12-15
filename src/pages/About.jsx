@@ -66,7 +66,7 @@ export default function About() {
 
         <div className="panel">
           <div className="label">Company profile</div>
-          <h3>{company.legalName}</h3>
+          <h2 className="panelTitle">{company.legalName}</h2>
           <p>
             Incorporated on {company.incorporationDate} in {company.registrationLocation}.
           </p>

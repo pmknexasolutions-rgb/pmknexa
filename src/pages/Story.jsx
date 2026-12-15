@@ -6,18 +6,28 @@ import Library from './Library'
 function parseBlocks(content) {
   const lines = content.split('\n').filter(Boolean)
   const blocks = []
-  let orderedItems = []
+  let listType = null
+  let listItems = []
 
   function flushList() {
-    if (orderedItems.length > 0) {
-      blocks.push({ type: 'ol', items: orderedItems })
-      orderedItems = []
+    if (listItems.length > 0) {
+      blocks.push({ type: listType, items: listItems })
+      listType = null
+      listItems = []
     }
   }
 
   for (const line of lines) {
     if (/^\d+\.\s+/.test(line)) {
-      orderedItems.push(line.replace(/^\d+\.\s+/, '').replaceAll('**', ''))
+      if (listType !== 'ol') flushList()
+      listType = 'ol'
+      listItems.push(line.replace(/^\d+\.\s+/, '').replaceAll('**', ''))
+      continue
+    }
+    if (/^-\s+/.test(line)) {
+      if (listType !== 'ul') flushList()
+      listType = 'ul'
+      listItems.push(line.replace(/^-\s+/, '').replaceAll('**', ''))
       continue
     }
     flushList()
@@ -107,6 +117,15 @@ export default function Story({ id }) {
                 <li key={liIdx}>{item}</li>
               ))}
             </ol>
+          )
+        }
+        if (block.type === 'ul') {
+          return (
+            <ul key={idx}>
+              {block.items.map((item, liIdx) => (
+                <li key={liIdx}>{item}</li>
+              ))}
+            </ul>
           )
         }
         return <p key={idx}>{block.text}</p>

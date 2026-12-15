@@ -22,7 +22,7 @@ export function Intro({ label, title, children, scene, heading: Heading = 'h1' }
         {children}
       </div>
       {scene === 'team' ? (
-        <img className="teamPic" src={team} alt="Two colleagues planning a project" />
+        <img className="teamPic" src={team} alt="Two colleagues planning a project" decoding="async" />
       ) : (
         <div aria-hidden="true" className={'scene s' + scene} />
       )}

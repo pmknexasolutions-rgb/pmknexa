@@ -8,7 +8,13 @@ export default function Header({ page, onOpenSearch }) {
   useEffect(() => {
     if (!open) return
     function closeMenu(event) {
-      if (event.key === 'Escape' || event.target.closest?.('a')) setOpen(false)
+      if (
+        event.key === 'Escape' ||
+        event.target.closest?.('nav a') ||
+        (event.type === 'click' && !event.target.closest?.('header'))
+      ) {
+        setOpen(false)
+      }
     }
     document.addEventListener('keydown', closeMenu)
     document.addEventListener('click', closeMenu)
@@ -38,7 +44,10 @@ export default function Header({ page, onOpenSearch }) {
           className="searchTrigger"
           aria-label="Search site (Ctrl+K)"
           title="Search (Ctrl+K)"
-          onClick={onOpenSearch}
+          onClick={() => {
+            setOpen(false)
+            onOpenSearch()
+          }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />

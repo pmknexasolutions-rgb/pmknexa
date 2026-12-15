@@ -1,7 +1,4 @@
 import founderPortrait from './assets/pmk.jpeg'
-import logoLight from './assets/logo.png'
-import logoDark from './assets/logo-dark-hires.png'
-import heroSceneLight from './assets/hero-scene-light.jpg'
 
 export const company = {
   name: "PMK Nexa Solutions Pvt Ltd",
@@ -22,11 +19,6 @@ export const company = {
     "Verified Supply Chains",
     "Cloud Automation"
   ],
-  assets: {
-    logoLight,
-    logoDark,
-    heroSceneLight
-  },
   contact: {
     email: "pmknexasolutions@gmail.com",
     secondaryEmail: "info@pmknexasolutions.com",

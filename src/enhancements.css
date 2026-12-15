@@ -7,6 +7,10 @@
   gap: 10px;
 }
 
+header .btn {
+  white-space: nowrap;
+}
+
 .searchTrigger {
   display: inline-flex;
   align-items: center;
@@ -79,8 +83,12 @@
 }
 
 .modalHeader h2,
-.modalHeader h3 {
-  margin: 4px 0 0;
+.modalHeader h3,
+.panelTitle {
+  margin: 4px 0 10px;
+  font-size: clamp(19px, 1.65vw, 23px);
+  line-height: 1.28;
+  letter-spacing: -0.04em;
 }
 
 .modalClose {
@@ -639,12 +647,20 @@
   white-space: nowrap;
 }
 
+.check input {
+  flex-shrink: 0;
+}
+
 .govList {
   margin: 14px 0 0;
   padding-left: 18px;
 }
 
 /* Footer columns */
+footer {
+  overflow-wrap: anywhere;
+}
+
 footer .wrap.footerGrid {
   display: grid;
   grid-template-columns: 1.35fr 0.9fr 1.15fr 1.25fr;
@@ -683,6 +699,14 @@ footer .wrap.footerGrid {
 }
 
 @media (max-width: 850px) {
+  nav.open {
+    left: 0;
+    z-index: 20;
+    border-radius: 0 0 14px 14px;
+  }
+  footer .wrap.footerGrid > div:first-child {
+    grid-column: auto;
+  }
   .headerActions {
     margin-left: auto;
     gap: 8px;

@@ -331,11 +331,13 @@ footer {
 @font-face {
   font-family:P;
   src:url(./assets/Poppins_400Regular.ttf);
+  font-display:swap;
 }
 @font-face {
   font-family:P;
   src:url(./assets/Poppins_700Bold.ttf);
   font-weight:700;
+  font-display:swap;
 }
 
 body {

@@ -13,6 +13,15 @@ import Story from './pages/Story'
 import Planner from './pages/Planner'
 import Contact from './pages/Contact'
 
+function decodeParam(value) {
+  if (!value) return ''
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 export default function App() {
   const [hash, setHash] = useState(location.hash)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -36,7 +45,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const [route, id, brief] = hash.slice(1).split('/')
+  const [rawRoute = '', rawId = '', ...rawRest] = hash.slice(1).split('/')
+  const route = rawRoute.toLowerCase()
+  const id = decodeParam(rawId)
+  const brief = decodeParam(rawRest.join('/'))
+
   const page =
     ({
       solutions: 'work',
@@ -64,12 +77,7 @@ export default function App() {
     article: <Story id={id} />,
     planner: <Planner />,
     apply: <Contact apply id={id} />,
-    contact: (
-      <Contact
-        id={id}
-        brief={brief ? new URLSearchParams('brief=' + brief).get('brief') : ''}
-      />
-    )
+    contact: <Contact id={id} brief={brief} />
   }
 
   return (

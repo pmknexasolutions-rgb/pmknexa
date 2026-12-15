@@ -83,7 +83,7 @@ export default function Contact({ apply, id, brief }) {
       </div>
 
       <form className="panel fields" onSubmit={compose}>
-        <h3>{apply ? 'Your application' : 'Project enquiry'}</h3>
+        <h2 className="panelTitle">{apply ? 'Your application' : 'Project enquiry'}</h2>
         <label>
           Full name
           <input name="Name" autoComplete="name" required />
@@ -120,11 +120,18 @@ export default function Contact({ apply, id, brief }) {
               name="Topic"
               defaultValue={offers.find(o => o.id === id)?.title || id || 'General enquiry'}
             >
-              {['General enquiry', ...offers.map(o => o.title), 'Partner', 'Leadership', 'Proposal'].map(
-                x => (
-                  <option key={x}>{x}</option>
-                )
-              )}
+              {[
+                ...new Set([
+                  'General enquiry',
+                  ...offers.map(o => o.title),
+                  'Partner',
+                  'Leadership',
+                  'Proposal',
+                  ...(id && !offers.some(o => o.id === id) ? [id] : [])
+                ])
+              ].map(x => (
+                <option key={x}>{x}</option>
+              ))}
             </select>
           </label>
         )}

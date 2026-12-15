@@ -34,7 +34,7 @@ export default function Work() {
         <div className="panel ctaBanner">
           <div>
             <div className="label">Start a project</div>
-            <h3>Ready to initiate your next project with PMK Nexa?</h3>
+            <h2 className="panelTitle">Ready to initiate your next project with PMK Nexa?</h2>
             <p>
               Connect directly with our operations team to structure the right vendor and technical
               solution.

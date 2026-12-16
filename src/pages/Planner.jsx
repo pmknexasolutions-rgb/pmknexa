@@ -26,6 +26,24 @@ export default function Planner() {
     months +
     (months === 1 ? ' month' : ' months')
 
+  function saveEstimateForProposal() {
+    try {
+      sessionStorage.setItem(
+        'pmk_planner_estimate',
+        JSON.stringify({
+          brief,
+          selectedServices: chosen.map(i => offers[i].title),
+          companySize: size,
+          durationMonths: months,
+          monthlyHours: hours,
+          reductionPercent: percent
+        })
+      )
+    } catch {
+      // sessionStorage unavailable; URL brief remains intact
+    }
+  }
+
   return (
     <section className="wrap space split">
       <div>
@@ -128,7 +146,11 @@ export default function Planner() {
         </strong>
         <small>Illustrative estimate based on your assumptions. Actual savings vary.</small>
         {chosen.length > 0 && (
-          <a className="btn" href={'#contact/Proposal/' + encodeURIComponent(brief)}>
+          <a
+            className="btn"
+            href={'#contact/Proposal/' + encodeURIComponent(brief)}
+            onClick={saveEstimateForProposal}
+          >
             Request a proposal
           </a>
         )}

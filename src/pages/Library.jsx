@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { articles, jobs, hiringHighlights, company } from '../content'
 import { Intro, Filters, unique, copyToClipboard } from '../components/Ui'
+import { subscribeNewsletter } from '../services/api'
 
 function AuthorBadge({ name, role }) {
   const isFounder = name === company.founder
@@ -34,7 +35,9 @@ export default function Library({ careers = false }) {
   const [query, setQuery] = useState('')
   const [copiedSlug, setCopiedSlug] = useState(null)
   const [newsletterEmail, setNewsletterEmail] = useState('')
-  const [newsletterNote, setNewsletterNote] = useState('')
+  const [newsletterWebsite, setNewsletterWebsite] = useState('')
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false)
+  const [newsletterState, setNewsletterState] = useState(null)
 
   const items = careers ? jobs : articles
   const field = careers ? 'programType' : 'category'
@@ -72,16 +75,61 @@ export default function Library({ careers = false }) {
     }
   }
 
-  function handleNewsletterSubmit(e) {
+  async function handleNewsletterSubmit(e) {
     e.preventDefault()
+    if (newsletterSubmitting) return
+
     const email = newsletterEmail.trim()
-    if (!email) return
-    const subject = 'Subscribe to the Nexa Journal'
-    const body = `Please add ${email} to Nexa Journal updates.`
-    window.location.href = `mailto:${company.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setNewsletterNote(
-      `No automated mailing list backend is configured on this static site. Your email app should open with a subscription request for ${email} to ${company.contact.email}.`
-    )
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      setNewsletterState({
+        tone: 'errorNote',
+        message: 'Please enter a valid email address.'
+      })
+      return
+    }
+
+    setNewsletterSubmitting(true)
+    setNewsletterState(null)
+
+    try {
+      const res = await subscribeNewsletter({
+        email,
+        source: 'journal',
+        website: newsletterWebsite
+      })
+
+      if (res.status === 'already_subscribed') {
+        setNewsletterState({
+          tone: 'feedbackNote',
+          message: res.message || 'This email address is already subscribed to Nexa Journal updates.'
+        })
+      } else if (res.emailNotificationStatus === 'failed') {
+        setNewsletterState({
+          tone: 'warningNote',
+          message:
+            res.message ||
+            'Subscribed to Nexa Journal updates, though confirmation email delivery could not be completed.'
+        })
+      } else {
+        setNewsletterState({
+          tone: 'successNote',
+          message: res.message || 'Subscribed to Nexa Journal updates.'
+        })
+      }
+
+      setNewsletterEmail('')
+    } catch (err) {
+      const subject = 'Subscribe to the Nexa Journal'
+      const body = `Please add ${email} to Nexa Journal updates.`
+      const mailto = `mailto:${company.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+      setNewsletterState({
+        tone: 'errorNote',
+        message: err.message || 'Unable to subscribe right now. Please try again.',
+        mailto: err.isNetworkError || err.isConfigError || err.status >= 500 ? mailto : ''
+      })
+    } finally {
+      setNewsletterSubmitting(false)
+    }
   }
 
   return (
@@ -264,12 +312,24 @@ export default function Library({ careers = false }) {
         {!careers && (
           <div className="panel newsletterPanel">
             <div className="label">Executive briefing</div>
-            <h3>Request journal updates by email</h3>
+            <h3>Subscribe to Nexa Journal updates</h3>
             <p>
               Receive notes from our teams on vendor orchestration, event production and cloud
               engineering.
             </p>
-            <form className="newsletterRow" onSubmit={handleNewsletterSubmit}>
+            <form className="newsletterRow" onSubmit={handleNewsletterSubmit} noValidate>
+              <div className="hpField" aria-hidden="true">
+                <label>
+                  Website
+                  <input
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={newsletterWebsite}
+                    onChange={e => setNewsletterWebsite(e.target.value)}
+                  />
+                </label>
+              </div>
               <input
                 type="email"
                 required
@@ -277,12 +337,29 @@ export default function Library({ careers = false }) {
                 placeholder="Enter your email address"
                 value={newsletterEmail}
                 onChange={e => setNewsletterEmail(e.target.value)}
+                aria-invalid={newsletterState?.tone === 'errorNote'}
               />
-              <button type="submit" className="btn">
-                Open subscription email
+              <button type="submit" className="btn" disabled={newsletterSubmitting}>
+                {newsletterSubmitting ? 'Subscribing...' : 'Subscribe'}
               </button>
             </form>
-            {newsletterNote && <div className="feedbackNote">{newsletterNote}</div>}
+            <div aria-live="polite">
+              {newsletterState && (
+                <div
+                  className={newsletterState.tone}
+                  role={newsletterState.tone === 'errorNote' ? 'alert' : 'status'}
+                >
+                  <div>{newsletterState.message}</div>
+                  {newsletterState.mailto && (
+                    <div style={{ marginTop: '8px' }}>
+                      <a className="btnSecondary" href={newsletterState.mailto}>
+                        Send request via email app
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </section>

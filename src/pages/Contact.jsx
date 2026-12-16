@@ -1,38 +1,322 @@
-import { useState } from 'react'
-import { offers, jobs, social, company } from '../content'
+import { useState, useRef } from 'react'
+import { offers, projects, jobs, social, company } from '../content'
 import { copyToClipboard } from '../components/Ui'
+import {
+  submitContactEnquiry,
+  submitProjectEnquiry,
+  submitCareerApplication
+} from '../services/api'
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024
+const ALLOWED_RESUME_EXTS = new Set(['.pdf', '.doc', '.docx'])
+const ALLOWED_RESUME_MIMES = new Set([
+  '',
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/octet-stream'
+])
+
+function formatBytes(bytes) {
+  if (!bytes) return '0 B'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+function validateResumeClient(file) {
+  if (!file) return 'Please attach your résumé (PDF, DOC, or DOCX, max 5 MB).'
+  const name = file.name || ''
+  const dotIdx = name.lastIndexOf('.')
+  const ext = dotIdx >= 0 ? name.slice(dotIdx).toLowerCase() : ''
+  if (!ALLOWED_RESUME_EXTS.has(ext)) {
+    return 'Only PDF, DOC, and DOCX files are accepted.'
+  }
+  if (file.type && !ALLOWED_RESUME_MIMES.has(file.type)) {
+    return 'Unsupported file type. Upload a PDF, DOC, or DOCX document.'
+  }
+  if (file.size <= 0) {
+    return 'The selected file is empty.'
+  }
+  if (file.size > MAX_RESUME_BYTES) {
+    return 'File size exceeds the 5 MB maximum limit.'
+  }
+  return ''
+}
+
+function isProjectTopic(topic) {
+  return (
+    topic === 'Proposal' ||
+    offers.some(o => o.title === topic) ||
+    projects.some(p => p.category === topic)
+  )
+}
+
+function readStoredPlannerEstimate() {
+  try {
+    const raw = sessionStorage.getItem('pmk_planner_estimate')
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (
+      parsed &&
+      Array.isArray(parsed.selectedServices) &&
+      parsed.selectedServices.length > 0 &&
+      parsed.companySize &&
+      Number.isInteger(parsed.durationMonths)
+    ) {
+      return {
+        selectedServices: parsed.selectedServices,
+        companySize: parsed.companySize,
+        durationMonths: parsed.durationMonths,
+        monthlyHours: Number(parsed.monthlyHours) || 0,
+        reductionPercent: Number(parsed.reductionPercent) || 0
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null
+}
 
 export default function Contact({ apply, id, brief }) {
   const role = jobs.find(j => j.id === id)?.title || 'General application'
-  const [draft, setDraft] = useState(null)
+  const fileInputRef = useRef(null)
+
+  const [resumeFile, setResumeFile] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [errorMsg, setErrorMsg] = useState('')
+  const [result, setResult] = useState(null)
+  const [fallbackDraft, setFallbackDraft] = useState(null)
   const [copied, setCopied] = useState(false)
 
-  function compose(e) {
-    e.preventDefault()
-    const data = new FormData(e.currentTarget)
-    const subject = apply ? 'Application · ' + role : 'Enquiry · ' + data.get('Topic')
-    const body = [...data].map(([key, value]) => key + ' — ' + value).join('\n')
-    const mailto =
-      'mailto:' +
-      company.contact.email +
-      '?subject=' +
-      encodeURIComponent(subject) +
-      '&body=' +
-      encodeURIComponent(body)
+  const initialTopic = offers.find(o => o.id === id)?.title || id || 'General enquiry'
+  const topicOptions = [
+    ...new Set([
+      'General enquiry',
+      ...offers.map(o => o.title),
+      'Partner',
+      'Leadership',
+      'Proposal',
+      ...(id && !offers.some(o => o.id === id) ? [id] : [])
+    ])
+  ]
 
-    setDraft({ subject, body, mailto })
+  function handleResumeChange(e) {
+    const file = e.target.files?.[0] || null
+    setResult(null)
+    if (!file) {
+      setResumeFile(null)
+      return
+    }
+    const resumeErr = validateResumeClient(file)
+    if (resumeErr) {
+      setResumeFile(null)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      setFieldErrors(prev => ({ ...prev, resume: resumeErr }))
+      return
+    }
+    setResumeFile(file)
+    setFieldErrors(prev => {
+      const next = { ...prev }
+      delete next.resume
+      return next
+    })
+  }
+
+  function clearResumeFile() {
+    setResumeFile(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    setFieldErrors(prev => {
+      const next = { ...prev }
+      delete next.resume
+      return next
+    })
+  }
+
+  function buildMailtoDraft({ name, companyName, email, phone, experience, portfolioUrl, topic, message }) {
+    const subject = apply ? `Application · ${role}` : `Enquiry · ${topic}`
+    const pairs = apply
+      ? [
+          ['Role', role],
+          ['Name', name],
+          ['Email', email],
+          ['Phone', phone],
+          ['Experience', experience],
+          ...(portfolioUrl ? [['Portfolio', portfolioUrl]] : []),
+          ['Message', message]
+        ]
+      : [
+          ['Name', name],
+          ['Company', companyName],
+          ['Email', email],
+          ['Phone', phone],
+          ['Topic', topic],
+          ['Message', message]
+        ]
+    const body = pairs.map(([k, v]) => `${k} — ${v}`).join('\n')
+    const mailto = `mailto:${company.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    return { subject, body, mailto }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (submitting) return
+
+    const formEl = e.currentTarget
+    const data = new FormData(formEl)
+    const name = String(data.get('Name') || '').trim()
+    const companyName = String(data.get('Company') || '').trim()
+    const email = String(data.get('Email') || '').trim()
+    const phone = String(data.get('Phone') || '').trim()
+    const experience = String(data.get('Experience') || '').trim()
+    const portfolioUrl = String(data.get('Portfolio') || '').trim()
+    const topic = String(data.get('Topic') || initialTopic).trim()
+    const message = String(data.get('Message') || '').trim()
+    const website = String(data.get('website') || '')
+
+    const errs = {}
+    if (!name) errs.name = 'Full name is required.'
+    else if (name.length > 120) errs.name = 'Full name must be 120 characters or fewer.'
+
+    if (!apply) {
+      if (!companyName) errs.company = 'Company is required.'
+      else if (companyName.length > 160) errs.company = 'Company must be 160 characters or fewer.'
+    }
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      errs.email = 'Please enter a valid email address.'
+    }
+
+    const phoneDigits = phone.replace(/\D/g, '')
+    if (!phone || !/^[+\d\s().-]{7,20}$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      errs.phone = 'Please enter a valid phone number (7–20 characters).'
+    }
+
+    if (apply) {
+      if (!experience) errs.experience = 'Experience is required.'
+      if (portfolioUrl) {
+        try {
+          const parsed = new URL(portfolioUrl)
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            errs.portfolioUrl = 'Portfolio link must start with https:// or http://.'
+          }
+        } catch {
+          errs.portfolioUrl = 'Please enter a valid URL (e.g. https://...).'
+        }
+      }
+      const resumeErr = validateResumeClient(resumeFile)
+      if (resumeErr) errs.resume = resumeErr
+    }
+
+    if (!message) errs.message = 'Please enter your message.'
+    else if (message.length > 1000) errs.message = 'Message must be 1000 characters or fewer.'
+
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs)
+      setErrorMsg('Please correct the highlighted fields and try again.')
+      setResult(null)
+      return
+    }
+
+    setSubmitting(true)
+    setFieldErrors({})
+    setErrorMsg('')
+    setResult(null)
+    setFallbackDraft(null)
     setCopied(false)
-    window.location.href = mailto
+
+    const sourceRoute = window.location.hash || (apply ? '#apply' : '#contact')
+
+    try {
+      let apiRes
+      let submissionKind = 'contact'
+
+      if (apply) {
+        submissionKind = 'application'
+        const payload = new FormData()
+        payload.set('jobId', id || 'general')
+        payload.set('roleTitle', role)
+        payload.set('name', name)
+        payload.set('email', email)
+        payload.set('phone', phone)
+        payload.set('experience', experience)
+        if (portfolioUrl) payload.set('portfolioUrl', portfolioUrl)
+        payload.set('message', message)
+        payload.set('website', website)
+        payload.set('resume', resumeFile)
+        apiRes = await submitCareerApplication(payload)
+      } else if (isProjectTopic(topic)) {
+        submissionKind = 'project'
+        const plannerEstimate = topic === 'Proposal' ? readStoredPlannerEstimate() : null
+        apiRes = await submitProjectEnquiry({
+          name,
+          company: companyName,
+          email,
+          phone,
+          service: topic,
+          message,
+          sourceRoute,
+          website,
+          ...(plannerEstimate ? { plannerEstimate } : {})
+        })
+        if (plannerEstimate) {
+          try {
+            sessionStorage.removeItem('pmk_planner_estimate')
+          } catch {
+            // ignore
+          }
+        }
+      } else {
+        apiRes = await submitContactEnquiry({
+          name,
+          company: companyName,
+          email,
+          phone,
+          topic,
+          message,
+          sourceRoute,
+          website
+        })
+      }
+
+      setResult({ kind: submissionKind, ...apiRes })
+      formEl.reset()
+      setResumeFile(null)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    } catch (err) {
+      setFieldErrors(err.fields || {})
+      setErrorMsg(err.message || 'Unable to submit right now. Please try again.')
+      if (err.isNetworkError || err.isConfigError || err.status >= 500) {
+        setFallbackDraft(
+          buildMailtoDraft({
+            name,
+            companyName,
+            email,
+            phone,
+            experience,
+            portfolioUrl,
+            topic,
+            message
+          })
+        )
+      }
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   async function handleCopyDraft() {
-    if (!draft) return
-    const ok = await copyToClipboard(`Subject: ${draft.subject}\n\n${draft.body}`)
+    if (!fallbackDraft) return
+    const ok = await copyToClipboard(`Subject: ${fallbackDraft.subject}\n\n${fallbackDraft.body}`)
     if (ok) {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     }
   }
+
+  const emailPartialOrFailed =
+    result && (result.emailNotificationStatus === 'failed' || result.emailNotificationStatus === 'partial')
 
   return (
     <section className="wrap split space contact">
@@ -82,87 +366,218 @@ export default function Contact({ apply, id, brief }) {
         )}
       </div>
 
-      <form className="panel fields" onSubmit={compose}>
+      <form className="panel fields" onSubmit={handleSubmit} noValidate>
         <h2 className="panelTitle">{apply ? 'Your application' : 'Project enquiry'}</h2>
+
+        <div className="hpField" aria-hidden="true">
+          <label>
+            Website
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+
         <label>
           Full name
-          <input name="Name" autoComplete="name" required />
+          <input
+            name="Name"
+            autoComplete="name"
+            maxLength={120}
+            required
+            aria-invalid={Boolean(fieldErrors.name)}
+          />
+          {fieldErrors.name && <span className="fieldError">{fieldErrors.name}</span>}
         </label>
+
         {!apply && (
           <label>
             Company
-            <input name="Company" autoComplete="organization" required />
+            <input
+              name="Company"
+              autoComplete="organization"
+              maxLength={160}
+              required
+              aria-invalid={Boolean(fieldErrors.company)}
+            />
+            {fieldErrors.company && <span className="fieldError">{fieldErrors.company}</span>}
           </label>
         )}
+
         <label>
           Email
-          <input name="Email" type="email" autoComplete="email" required />
+          <input
+            name="Email"
+            type="email"
+            autoComplete="email"
+            maxLength={180}
+            required
+            aria-invalid={Boolean(fieldErrors.email)}
+          />
+          {fieldErrors.email && <span className="fieldError">{fieldErrors.email}</span>}
         </label>
+
         <label>
           Phone
-          <input name="Phone" type="tel" autoComplete="tel" pattern=".{7,20}" required />
+          <input
+            name="Phone"
+            type="tel"
+            autoComplete="tel"
+            pattern=".{7,20}"
+            maxLength={20}
+            required
+            aria-invalid={Boolean(fieldErrors.phone)}
+          />
+          {fieldErrors.phone && <span className="fieldError">{fieldErrors.phone}</span>}
         </label>
+
         {apply ? (
           <>
             <label>
               Experience
-              <input name="Experience" required />
+              <input
+                name="Experience"
+                maxLength={120}
+                required
+                aria-invalid={Boolean(fieldErrors.experience)}
+              />
+              {fieldErrors.experience && <span className="fieldError">{fieldErrors.experience}</span>}
             </label>
+
             <label>
               Résumé or portfolio link (optional)
-              <input type="url" name="Portfolio" placeholder="https://" />
+              <input
+                type="url"
+                name="Portfolio"
+                placeholder="https://"
+                maxLength={300}
+                aria-invalid={Boolean(fieldErrors.portfolioUrl)}
+              />
+              {fieldErrors.portfolioUrl && (
+                <span className="fieldError">{fieldErrors.portfolioUrl}</span>
+              )}
             </label>
+
+            <div>
+              <label htmlFor="resume-upload">
+                Attach résumé (PDF, DOC, or DOCX, max 5 MB)
+              </label>
+              <input
+                ref={fileInputRef}
+                id="resume-upload"
+                name="resume"
+                type="file"
+                accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                onChange={handleResumeChange}
+                required
+                aria-invalid={Boolean(fieldErrors.resume)}
+              />
+              {resumeFile && (
+                <div className="fileMeta">
+                  <span>
+                    Selected: <strong>{resumeFile.name}</strong> ({formatBytes(resumeFile.size)})
+                  </span>
+                  <button type="button" className="shareBtn" onClick={clearResumeFile}>
+                    Remove
+                  </button>
+                </div>
+              )}
+              {fieldErrors.resume && <span className="fieldError">{fieldErrors.resume}</span>}
+            </div>
           </>
         ) : (
           <label>
             Topic
-            <select
-              name="Topic"
-              defaultValue={offers.find(o => o.id === id)?.title || id || 'General enquiry'}
-            >
-              {[
-                ...new Set([
-                  'General enquiry',
-                  ...offers.map(o => o.title),
-                  'Partner',
-                  'Leadership',
-                  'Proposal',
-                  ...(id && !offers.some(o => o.id === id) ? [id] : [])
-                ])
-              ].map(x => (
+            <select name="Topic" defaultValue={initialTopic}>
+              {topicOptions.map(x => (
                 <option key={x}>{x}</option>
               ))}
             </select>
+            {(fieldErrors.topic || fieldErrors.service) && (
+              <span className="fieldError">{fieldErrors.topic || fieldErrors.service}</span>
+            )}
           </label>
         )}
+
         <label>
           {apply ? 'Tell us about yourself' : 'Your requirements'}
-          <textarea name="Message" rows="5" defaultValue={brief} maxLength="1000" required />
+          <textarea
+            name="Message"
+            rows="5"
+            defaultValue={brief}
+            maxLength={1000}
+            required
+            aria-invalid={Boolean(fieldErrors.message)}
+          />
+          {fieldErrors.message && <span className="fieldError">{fieldErrors.message}</span>}
         </label>
+
         <small>
-          Review and send the draft in your email app.
-          {apply ? ' Attach your résumé before sending.' : ''} You can also write to{' '}
+          Submissions are saved directly to PMK Nexa Solutions. You can also write to{' '}
           {company.contact.email} or {company.contact.secondaryEmail}.
         </small>
-        <button type="submit" className="btn">
-          Open email draft
+
+        <button type="submit" className="btn" disabled={submitting}>
+          {submitting
+            ? apply
+              ? 'Submitting application...'
+              : 'Sending enquiry...'
+            : apply
+              ? 'Submit application'
+              : 'Submit enquiry'}
         </button>
 
-        {draft && (
-          <div className="feedbackNote" role="status">
-            <strong>Email draft prepared ({draft.subject}).</strong> No automated server submission
-            is used—please review and send the draft in your email app.
-            {apply && ' Remember to attach your résumé file before sending.'}
-            <div className="ctaActions" style={{ marginTop: '10px' }}>
-              <a className="btnSecondary" href={draft.mailto}>
-                Re-open email app
-              </a>
-              <button type="button" className="shareBtn" onClick={handleCopyDraft}>
-                {copied ? 'Copied details' : 'Copy draft details'}
-              </button>
+        <div aria-live="polite">
+          {errorMsg && (
+            <div className="errorNote" role="alert">
+              <strong>{errorMsg}</strong>
+              {fallbackDraft && (
+                <div style={{ marginTop: '8px' }}>
+                  You can retry above, or intentionally send your details using your email app:
+                  <div className="ctaActions" style={{ marginTop: '10px' }}>
+                    <a className="btnSecondary" href={fallbackDraft.mailto}>
+                      Open email app instead
+                    </a>
+                    <button type="button" className="shareBtn" onClick={handleCopyDraft}>
+                      {copied ? 'Copied details' : 'Copy details'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          )}
+
+          {result && (
+            <div
+              className={emailPartialOrFailed ? 'warningNote' : 'successNote'}
+              role="status"
+            >
+              <strong>
+                {result.kind === 'application'
+                  ? 'Application saved.'
+                  : result.kind === 'project'
+                    ? 'Project enquiry saved.'
+                    : 'Enquiry saved.'}
+              </strong>{' '}
+              Reference ID: <code>{result.id}</code>.
+              {result.resume?.originalFilename && (
+                <div>
+                  Uploaded résumé: <strong>{result.resume.originalFilename}</strong> (
+                  {formatBytes(result.resume.sizeBytes)})
+                </div>
+              )}
+              {result.plannerEstimate && (
+                <div>
+                  Server-verified planner estimate:{' '}
+                  <strong>{result.plannerEstimate.estimatedHoursSaved} hours saved</strong>
+                </div>
+              )}
+              <div style={{ marginTop: '4px' }}>
+                {result.emailNotificationStatus === 'sent'
+                  ? 'Confirmation emails were sent to our team and your email address.'
+                  : 'Your submission was saved securely, though confirmation email delivery could not be completed at this time.'}
+              </div>
+            </div>
+          )}
+        </div>
       </form>
     </section>
   )

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { routes } from './Ui'
-import logo from '../assets/logo.jpg'
+import logo from '../assets/logo.png'
 
 export default function Header({ page, onOpenSearch }) {
   const [open, setOpen] = useState(false)
@@ -41,8 +41,9 @@ export default function Header({ page, onOpenSearch }) {
           <img
             src={logo}
             alt="PMK Nexa Solutions"
-            width="642"
-            height="405"
+            className="logo-img"
+            width="1774"
+            height="887"
             loading="eager"
             decoding="async"
           />

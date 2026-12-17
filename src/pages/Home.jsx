@@ -68,6 +68,8 @@ export default function Home() {
     <>
       <Hero />
 
+
+
       <div className="strip wrap">
         {services.map((item, i) => (
           <a key={item.label} href={'#services/' + offers[i].id}>
@@ -76,6 +78,36 @@ export default function Home() {
           </a>
         ))}
       </div>
+
+
+
+
+      <section className="wrap space">
+        <div className="label">Trusted ecosystem</div>
+        <h2>Technology and business networks</h2>
+
+        <div className="networkMarquee">
+          <div className="networkTrack">
+            {[0, 1].map(group => (
+              <div
+                className="networkGroup"
+                key={group}
+                aria-hidden={group === 1 ? 'true' : undefined}
+              >
+                {partners.map((p, i) => (
+                  <div className="networkCard" key={`${group}-${p.name}`}>
+                    <strong>{p.name}</strong>
+                    <small>{p.category}</small>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+
+
 
       <section className="wrap services">
         <div className="label">Our services</div>
@@ -149,7 +181,6 @@ export default function Home() {
         <div className="benefitGrid">
           {benefits.map((item, i) => (
             <div className="benefitCard" key={item.title}>
-              <span className="benefitIndex">0{i + 1}</span>
               <h3>{item.title}</h3>
               <p>{item.description}</p>
             </div>
@@ -157,18 +188,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="wrap space">
-        <div className="label">Trusted ecosystem</div>
-        <h2>Technology and business networks</h2>
-        <div className="networks">
-          {partners.map(p => (
-            <div key={p.name}>
-              <strong>{p.name}</strong>
-              <small>{p.category}</small>
-            </div>
-          ))}
-        </div>
-      </section>
 
       <div className="tint">
         <Intro heading="h2" scene={2} label="Careers" title="Build your career with PMK.">

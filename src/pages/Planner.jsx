@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { services } from '../services'
 import { offers, roiEstimator } from '../content'
+import {
+  buildPlannerEstimateRecord,
+  savePlannerEstimate,
+  clearPlannerEstimate
+} from '../utils/plannerStorage'
 
 const benchmarks = [
   '25–35% less sourcing time',
@@ -26,22 +31,35 @@ export default function Planner() {
     months +
     (months === 1 ? ' month' : ' months')
 
+  function updateServices(next) {
+    clearPlannerEstimate()
+    choose(next)
+  }
+
+  function resetCalculator() {
+    clearPlannerEstimate()
+    choose([2, 3])
+    setSize('20–100 people')
+    setMonths(3)
+    setHours(0)
+    setPercent(35)
+  }
+
   function saveEstimateForProposal() {
-    try {
-      sessionStorage.setItem(
-        'pmk_planner_estimate',
-        JSON.stringify({
-          brief,
-          selectedServices: chosen.map(i => offers[i].title),
-          companySize: size,
-          durationMonths: months,
-          monthlyHours: hours,
-          reductionPercent: percent
-        })
-      )
-    } catch {
-      // sessionStorage unavailable; URL brief remains intact
+    if (!chosen.length) {
+      clearPlannerEstimate()
+      return
     }
+    savePlannerEstimate(
+      buildPlannerEstimateRecord({
+        brief,
+        selectedServices: chosen.map(i => offers[i].title),
+        companySize: size,
+        durationMonths: months,
+        monthlyHours: hours,
+        reductionPercent: percent
+      })
+    )
   }
 
   return (
@@ -65,7 +83,9 @@ export default function Planner() {
                   type="checkbox"
                   checked={chosen.includes(i)}
                   onChange={() =>
-                    choose(chosen.includes(i) ? chosen.filter(n => n !== i) : [...chosen, i])
+                    updateServices(
+                      chosen.includes(i) ? chosen.filter(n => n !== i) : [...chosen, i]
+                    )
                   }
                 />
                 {s.title}
@@ -99,7 +119,13 @@ export default function Planner() {
       <div className="panel fields">
         <label>
           Company size
-          <select value={size} onChange={e => setSize(e.target.value)}>
+          <select
+            value={size}
+            onChange={e => {
+              clearPlannerEstimate()
+              setSize(e.target.value)
+            }}
+          >
             {['Under 20 people', '20–100 people', 'Over 100 people'].map(x => (
               <option key={x}>{x}</option>
             ))}
@@ -108,7 +134,13 @@ export default function Planner() {
 
         <label>
           Duration
-          <select value={months} onChange={e => setMonths(+e.target.value)}>
+          <select
+            value={months}
+            onChange={e => {
+              clearPlannerEstimate()
+              setMonths(+e.target.value)
+            }}
+          >
             {[1, 3, 12].map(n => (
               <option key={n} value={n}>
                 {n} {n === 1 ? 'month' : 'months'}
@@ -124,7 +156,10 @@ export default function Planner() {
             min="0"
             value={hours || ''}
             placeholder="Enter your estimate"
-            onChange={e => setHours(Math.max(0, +e.target.value))}
+            onChange={e => {
+              clearPlannerEstimate()
+              setHours(Math.max(0, +e.target.value))
+            }}
           />
         </label>
 
@@ -135,7 +170,10 @@ export default function Planner() {
             min="0"
             max="100"
             value={percent}
-            onChange={e => setPercent(+e.target.value)}
+            onChange={e => {
+              clearPlannerEstimate()
+              setPercent(+e.target.value)
+            }}
           />
         </label>
 
@@ -145,15 +183,20 @@ export default function Planner() {
             : 'Choose at least one service'}
         </strong>
         <small>Illustrative estimate based on your assumptions. Actual savings vary.</small>
-        {chosen.length > 0 && (
-          <a
-            className="btn"
-            href={'#contact/Proposal/' + encodeURIComponent(brief)}
-            onClick={saveEstimateForProposal}
-          >
-            Request a proposal
-          </a>
-        )}
+        <div className="ctaActions">
+          {chosen.length > 0 && (
+            <a
+              className="btn"
+              href={'#contact/Proposal/' + encodeURIComponent(brief)}
+              onClick={saveEstimateForProposal}
+            >
+              Request a proposal
+            </a>
+          )}
+          <button type="button" className="shareBtn" onClick={resetCalculator}>
+            Reset calculator
+          </button>
+        </div>
       </div>
     </section>
   )

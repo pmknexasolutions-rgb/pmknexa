@@ -44,14 +44,19 @@ export const company = {
     },
     officeHours: "Monday - Saturday: 9:00 AM - 7:00 PM"
   },
-  // Source config values from nexa-connect companyData.js / DataContext.jsx
-  // Note: StatsCounter.jsx & Motion.jsx currently display 99.4% SLA and 50+ partners.
+  // Consolidated company KPIs matching StatsCounter.jsx & Motion.jsx (99.4% & 50+ kept pending verification of 99.8% / 85+ figures in nexa-connect companyData.js)
   stats: {
     projectsCount: "150+",
-    slaAdherence: "99.8%",
-    partnersCount: "85+",
+    slaAdherence: "99.4%",
+    partnersCount: "50+",
     hubsCount: "12+"
-  }
+  },
+  metrics: [
+    { value: 150, suffix: "+", label: "Commercial projects" },
+    { value: 99.4, suffix: "%", label: "SLA adherence" },
+    { value: 50, suffix: "+", label: "Network partners" },
+    { value: 12, suffix: "+", label: "Operating hubs" }
+  ]
 }
 
 export const footerMeta = {
@@ -125,7 +130,6 @@ export const projects = [
     "category": "Event Operations",
     "client": "Apex Enterprise Forum",
     "year": "2026",
-    "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
     "metrics": "2,500+ Attendees · 45 Speakers · 100% SLA",
     "description": "End-to-end stage logistics, multi-camera broadcasting, sound engineering, and synchronized vendor management for a premier global technology summit.",
     "deliverables": [
@@ -141,7 +145,6 @@ export const projects = [
     "category": "Technical Projects",
     "client": "National Logistics Grid",
     "year": "2026",
-    "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80",
     "metrics": "3.2x Procurement Speed · 10k+ Suppliers",
     "description": "High-performance full-stack vendor discovery and compliance verification interface built on modern microservices and React architecture.",
     "deliverables": [
@@ -157,7 +160,6 @@ export const projects = [
     "category": "Digital Marketing Campaigns",
     "client": "Kore Retail Networks",
     "year": "2026",
-    "image": "https://images.unsplash.com/photo-1542744094-3a31f103e35f?auto=format&fit=crop&w=800&q=80",
     "metrics": "+140% Qualified Inquiries · 2.4M Reach",
     "description": "Multi-channel content strategy, LinkedIn corporate lead generation, promotional graphic designing, and performance-driven visibility pipelines.",
     "deliverables": [
@@ -173,7 +175,6 @@ export const projects = [
     "category": "Network Collaborations",
     "client": "Horizon Infra Group",
     "year": "2026",
-    "image": "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800&q=80",
     "metrics": "85+ Verified Suppliers · 100% SLA Guarantee",
     "description": "Dynamic procurement hub connecting corporate teams with verified local technical, logistical, and staging service providers.",
     "deliverables": [
@@ -189,7 +190,6 @@ export const projects = [
     "category": "Business Growth Projects",
     "client": "Andhra Enterprise Corp",
     "year": "2026",
-    "image": "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=800&q=80",
     "metrics": "₹4.8 Cr Pipeline · 18 Strategic Alliances",
     "description": "Formulated B2B commercial outreach channels and established strategic institutional alliances across coastal Andhra and Bengaluru hubs.",
     "deliverables": [
@@ -213,8 +213,6 @@ export const articles = [
     "readingTime": "4 min read",
     "author": "Prasanna Korikana",
     "authorRole": "Founder & CEO",
-    "authorAvatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
-    "image": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "How single-point vendor orchestration eliminates fragmented procurement, enforces strict QA audits, and guarantees 100% SLA compliance for modern enterprise operations.",
     "summary": "How single-point vendor orchestration eliminates fragmented procurement, enforces strict QA audits, and guarantees 100% SLA compliance for modern enterprise operations.",
     "tags": [
@@ -236,8 +234,6 @@ export const articles = [
     "readingTime": "5 min read",
     "author": "PMK Nexa Operations Desk",
     "authorRole": "Logistics Team",
-    "authorAvatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80",
-    "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "Behind the scenes of stage engineering, multi-camera live broadcasting sync, and synchronized vendor management for 2,500+ attendee conferences.",
     "summary": "Behind the scenes of stage engineering, multi-camera live broadcasting sync, and synchronized vendor management for 2,500+ attendee conferences.",
     "tags": [
@@ -259,8 +255,6 @@ export const articles = [
     "readingTime": "6 min read",
     "author": "Tech Engineering Team",
     "authorRole": "Cloud Platform Lead",
-    "authorAvatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80",
-    "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "Deploying full-stack microservices, reactive web applications, and automated lead workflows to drive operational velocity.",
     "summary": "Deploying full-stack microservices, reactive web applications, and automated lead workflows to drive operational velocity.",
     "tags": [
@@ -282,8 +276,6 @@ export const articles = [
     "readingTime": "5 min read",
     "author": "Rohan Varma",
     "authorRole": "Head of Digital Strategy",
-    "authorAvatar": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=160&q=80",
-    "image": "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "Why social impressions mean nothing without qualified pipeline velocity: our structured 3-phase inbound framework for B2B enterprises.",
     "summary": "Why social impressions mean nothing without qualified pipeline velocity: our structured 3-phase inbound framework for B2B enterprises.",
     "tags": [
@@ -305,8 +297,6 @@ export const articles = [
     "readingTime": "4 min read",
     "author": "Prasanna Korikana",
     "authorRole": "Founder & CEO",
-    "authorAvatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
-    "image": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "Strategic perspectives on decentralizing corporate hubs, nurturing tier-2/3 technical talent, and building local commercial ecosystems.",
     "summary": "Strategic perspectives on decentralizing corporate hubs, nurturing tier-2/3 technical talent, and building local commercial ecosystems.",
     "tags": [
@@ -328,8 +318,6 @@ export const articles = [
     "readingTime": "5 min read",
     "author": "K. Satish Kumar",
     "authorRole": "Drone Operations Specialist",
-    "authorAvatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=160&q=80",
-    "image": "https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=1200&q=80",
     "excerpt": "How LiDAR sensors and high-resolution aerial mapping cut project feasibility timelines by 75% for industrial construction and renewable installations.",
     "summary": "How LiDAR sensors and high-resolution aerial mapping cut project feasibility timelines by 75% for industrial construction and renewable installations.",
     "tags": [

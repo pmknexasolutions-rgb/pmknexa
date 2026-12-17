@@ -70,8 +70,8 @@
     <text x="605" y="26" fill="#e2e8f0" font-family="'Manrope', sans-serif" font-size="14" font-weight="700">Tech &amp; Digital</text>
   </g>
 
-  <!-- Website URL Footer -->
-  <text x="100" y="535" fill="#38bdf8" font-family="'Manrope', sans-serif" font-size="16" font-weight="700" letter-spacing="1">
-    https://nexa-connect-gold.vercel.app
+  <!-- Company Legal Lockup -->
+  <text x="100" y="535" fill="#38bdf8" font-family="'Poppins', -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="1">
+    PMK NEXA SOLUTIONS PRIVATE LIMITED · YOUR GROWTH. OUR NETWORK.
   </text>
 </svg>

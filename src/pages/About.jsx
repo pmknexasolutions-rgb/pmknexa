@@ -8,6 +8,7 @@ export default function About() {
     <>
       <Intro
         scene="team"
+        eager
         label="About us"
         title={
           <>
@@ -32,9 +33,13 @@ export default function About() {
       <section className="wrap space split">
         <div>
           <img
-            src={import.meta.env.VITE_FOUNDER || company.founderImage}
+            src={company.founderImage}
             alt={company.founder}
             className="founderPhoto"
+            width="1023"
+            height="1537"
+            loading="lazy"
+            decoding="async"
           />
           <div className="label">Leadership</div>
           <h2>{company.founder}</h2>

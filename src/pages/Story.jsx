@@ -86,7 +86,15 @@ export default function Story({ id }) {
 
       <div className="authorRow">
         {isFounder ? (
-          <img src={company.founderImage} alt={a.author} className="authorAvatar" />
+          <img
+            src={company.founderImage}
+            alt={a.author}
+            className="authorAvatar"
+            width="1023"
+            height="1537"
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <span className="authorMonogram" aria-hidden="true">
             {initials}

@@ -15,7 +15,15 @@ function AuthorBadge({ name, role }) {
   return (
     <div className="authorRow">
       {isFounder ? (
-        <img src={company.founderImage} alt={name} className="authorAvatar" />
+        <img
+          src={company.founderImage}
+          alt={name}
+          className="authorAvatar"
+          width="1023"
+          height="1537"
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
         <span className="authorMonogram" aria-hidden="true">
           {initials}

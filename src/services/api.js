@@ -1,4 +1,4 @@
-const REQUEST_TIMEOUT_MS = 20000
+const REQUEST_TIMEOUT_MS = 30000
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'API_ERROR', fields = {}, isNetworkError = false, isConfigError = false } = {}) {
@@ -123,6 +123,15 @@ export function submitCareerApplication(formData, options) {
 
 export function subscribeNewsletter(payload, options) {
   return request('/api/v1/newsletter/subscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    ...options
+  })
+}
+
+export function unsubscribeNewsletter(payload, options) {
+  return request('/api/v1/newsletter/unsubscribe', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

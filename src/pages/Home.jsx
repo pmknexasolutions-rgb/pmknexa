@@ -43,7 +43,16 @@ function Hero() {
           </a>
         </div>
       </div>
-      <img className="art" src={hero} alt="Two business partners shaking hands" decoding="async" />
+      <img
+        className="art"
+        src={hero}
+        alt="Two business partners shaking hands"
+        width="1149"
+        height="1150"
+        loading="eager"
+        fetchPriority="high"
+        decoding="async"
+      />
     </section>
   )
 }

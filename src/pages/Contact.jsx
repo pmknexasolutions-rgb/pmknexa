@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { offers, projects, jobs, social, company } from '../content'
 import { copyToClipboard } from '../components/Ui'
 import {
@@ -6,6 +6,7 @@ import {
   submitProjectEnquiry,
   submitCareerApplication
 } from '../services/api'
+import { readPlannerEstimate, clearPlannerEstimate } from '../utils/plannerStorage'
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 const ALLOWED_RESUME_EXTS = new Set(['.pdf', '.doc', '.docx'])
@@ -52,35 +53,12 @@ function isProjectTopic(topic) {
   )
 }
 
-function readStoredPlannerEstimate() {
-  try {
-    const raw = sessionStorage.getItem('pmk_planner_estimate')
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    if (
-      parsed &&
-      Array.isArray(parsed.selectedServices) &&
-      parsed.selectedServices.length > 0 &&
-      parsed.companySize &&
-      Number.isInteger(parsed.durationMonths)
-    ) {
-      return {
-        selectedServices: parsed.selectedServices,
-        companySize: parsed.companySize,
-        durationMonths: parsed.durationMonths,
-        monthlyHours: Number(parsed.monthlyHours) || 0,
-        reductionPercent: Number(parsed.reductionPercent) || 0
-      }
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return null
-}
-
 export default function Contact({ apply, id, brief }) {
   const role = jobs.find(j => j.id === id)?.title || 'General application'
   const fileInputRef = useRef(null)
+
+  const initialTopic = offers.find(o => o.id === id)?.title || id || 'General enquiry'
+  const isProposalRoute = !apply && id === 'Proposal' && Boolean(brief)
 
   const [resumeFile, setResumeFile] = useState(null)
   const [submitting, setSubmitting] = useState(false)
@@ -89,8 +67,34 @@ export default function Contact({ apply, id, brief }) {
   const [result, setResult] = useState(null)
   const [fallbackDraft, setFallbackDraft] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [topic, setTopic] = useState(initialTopic)
+  const [attachedEstimate, setAttachedEstimate] = useState(() =>
+    isProposalRoute ? readPlannerEstimate({ expectedBrief: brief }) : null
+  )
 
-  const initialTopic = offers.find(o => o.id === id)?.title || id || 'General enquiry'
+  useEffect(() => {
+    setTopic(initialTopic)
+    if (!apply && id === 'Proposal' && brief) {
+      setAttachedEstimate(readPlannerEstimate({ expectedBrief: brief }))
+    } else {
+      clearPlannerEstimate()
+      setAttachedEstimate(null)
+    }
+  }, [apply, id, brief, initialTopic])
+
+  function handleTopicChange(e) {
+    const nextTopic = e.target.value
+    setTopic(nextTopic)
+    if (nextTopic !== 'Proposal') {
+      clearPlannerEstimate()
+      setAttachedEstimate(null)
+    }
+  }
+
+  function detachEstimate() {
+    clearPlannerEstimate()
+    setAttachedEstimate(null)
+  }
   const topicOptions = [
     ...new Set([
       'General enquiry',
@@ -171,7 +175,7 @@ export default function Contact({ apply, id, brief }) {
     const phone = String(data.get('Phone') || '').trim()
     const experience = String(data.get('Experience') || '').trim()
     const portfolioUrl = String(data.get('Portfolio') || '').trim()
-    const topic = String(data.get('Topic') || initialTopic).trim()
+    const selectedTopic = String(data.get('Topic') || topic || initialTopic).trim()
     const message = String(data.get('Message') || '').trim()
     const website = String(data.get('website') || '')
 
@@ -246,34 +250,32 @@ export default function Contact({ apply, id, brief }) {
         payload.set('website', website)
         payload.set('resume', resumeFile)
         apiRes = await submitCareerApplication(payload)
-      } else if (isProjectTopic(topic)) {
+      } else if (isProjectTopic(selectedTopic)) {
         submissionKind = 'project'
-        const plannerEstimate = topic === 'Proposal' ? readStoredPlannerEstimate() : null
+        const plannerEstimate =
+          selectedTopic === 'Proposal' && isProposalRoute ? attachedEstimate : null
         apiRes = await submitProjectEnquiry({
           name,
           company: companyName,
           email,
           phone,
-          service: topic,
+          service: selectedTopic,
           message,
           sourceRoute,
           website,
           ...(plannerEstimate ? { plannerEstimate } : {})
         })
-        if (plannerEstimate) {
-          try {
-            sessionStorage.removeItem('pmk_planner_estimate')
-          } catch {
-            // ignore
-          }
-        }
+        clearPlannerEstimate()
+        setAttachedEstimate(null)
       } else {
+        clearPlannerEstimate()
+        setAttachedEstimate(null)
         apiRes = await submitContactEnquiry({
           name,
           company: companyName,
           email,
           phone,
-          topic,
+          topic: selectedTopic,
           message,
           sourceRoute,
           website
@@ -296,7 +298,7 @@ export default function Contact({ apply, id, brief }) {
             phone,
             experience,
             portfolioUrl,
-            topic,
+            topic: selectedTopic,
             message
           })
         )
@@ -484,17 +486,31 @@ export default function Contact({ apply, id, brief }) {
             </div>
           </>
         ) : (
-          <label>
-            Topic
-            <select name="Topic" defaultValue={initialTopic}>
-              {topicOptions.map(x => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-            {(fieldErrors.topic || fieldErrors.service) && (
-              <span className="fieldError">{fieldErrors.topic || fieldErrors.service}</span>
+          <>
+            <label>
+              Topic
+              <select name="Topic" value={topic} onChange={handleTopicChange}>
+                {topicOptions.map(x => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+              {(fieldErrors.topic || fieldErrors.service) && (
+                <span className="fieldError">{fieldErrors.topic || fieldErrors.service}</span>
+              )}
+            </label>
+            {attachedEstimate && topic === 'Proposal' && (
+              <div className="fileMeta">
+                <span>
+                  Planner estimate attached ({attachedEstimate.selectedServices.length} services ·{' '}
+                  {attachedEstimate.durationMonths}{' '}
+                  {attachedEstimate.durationMonths === 1 ? 'month' : 'months'})
+                </span>
+                <button type="button" className="shareBtn" onClick={detachEstimate}>
+                  Remove
+                </button>
+              </div>
             )}
-          </label>
+          </>
         )}
 
         <label>

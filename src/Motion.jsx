@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { company } from './content'
 
 // Content is visible by default, including during hydration and without observers.
 export function usePageMotion(route) {
@@ -36,8 +37,6 @@ export function usePageMotion(route) {
   }, [route])
 }
 
-const metrics = [[150,'+','Commercial projects'],[99.4,'%','SLA adherence'],[50,'+','Network partners'],[12,'+','Operating hubs']]
-
 function Counter({value, suffix, label}) {
   const ref = useRef(null)
   useEffect(() => {
@@ -63,6 +62,6 @@ function Counter({value, suffix, label}) {
 }
 
 export function Metrics() {
-  return <div className="wrap metrics">{metrics.map(([value,suffix,label])=>
+  return <div className="wrap metrics">{company.metrics.map(({value,suffix,label})=>
     <Counter key={label} value={value} suffix={suffix} label={label}/>)}</div>
 }

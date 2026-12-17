@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { usePageMotion } from './Motion'
-import { routes } from './components/Ui'
+import { offers, articles, jobs } from './content'
+import { resolveRouteSeo, applySeoMetadata } from './utils/seo'
+import { parseRouteLocation } from './utils/routing'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import SearchModal from './components/SearchModal'
@@ -12,15 +14,7 @@ import Library from './pages/Library'
 import Story from './pages/Story'
 import Planner from './pages/Planner'
 import Contact from './pages/Contact'
-
-function decodeParam(value) {
-  if (!value) return ''
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return value
-  }
-}
+import Unsubscribe from './pages/Unsubscribe'
 
 export default function App() {
   const [hash, setHash] = useState(location.hash)
@@ -45,24 +39,15 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const [rawRoute = '', rawId = '', ...rawRest] = hash.slice(1).split('/')
-  const route = rawRoute.toLowerCase()
-  const id = decodeParam(rawId)
-  const brief = decodeParam(rawRest.join('/'))
-
-  const page =
-    ({
-      solutions: 'work',
-      'our-work': 'work',
-      impact: 'about',
-      opportunities: 'careers',
-      blogs: 'journal',
-      'how-we-work': 'work'
-    })[route] || route
-  const current = ({ article: 'journal', apply: 'careers', planner: 'services' })[page] || page || 'home'
+  const { id, brief, page, unsubscribeToken } = parseRouteLocation(hash, location.search)
+  const current =
+    ({ article: 'journal', apply: 'careers', planner: 'services', unsubscribe: 'journal' })[page] ||
+    page ||
+    'home'
 
   useEffect(() => {
-    document.title = (routes[current] || 'Contact') + ' | PMK Nexa Solutions'
+    const seo = resolveRouteSeo({ page, id, current, offers, articles, jobs })
+    applySeoMetadata(seo)
     const target = page === 'services' && id ? document.querySelector('.catalogue') : null
     window.scrollTo({ top: target ? target.offsetTop - 20 : 0, behavior: 'instant' })
   }, [hash, current, page, id])
@@ -77,7 +62,8 @@ export default function App() {
     article: <Story id={id} />,
     planner: <Planner />,
     apply: <Contact apply id={id} />,
-    contact: <Contact id={id} brief={brief} />
+    contact: <Contact id={id} brief={brief} />,
+    unsubscribe: <Unsubscribe token={unsubscribeToken} />
   }
 
   return (

@@ -13,7 +13,7 @@ export const routes = {
 
 export const unique = list => ['All', ...new Set(list)]
 
-export function Intro({ label, title, children, scene, heading: Heading = 'h1' }) {
+export function Intro({ label, title, children, scene, heading: Heading = 'h1', eager = false }) {
   return (
     <section className="intro wrap">
       <div>
@@ -22,7 +22,15 @@ export function Intro({ label, title, children, scene, heading: Heading = 'h1' }
         {children}
       </div>
       {scene === 'team' ? (
-        <img className="teamPic" src={team} alt="Two colleagues planning a project" decoding="async" />
+        <img
+          className="teamPic"
+          src={team}
+          alt="Two colleagues planning a project"
+          width="780"
+          height="780"
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
       ) : (
         <div aria-hidden="true" className={'scene s' + scene} />
       )}

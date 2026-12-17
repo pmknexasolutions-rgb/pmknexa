@@ -27,7 +27,14 @@ export default function Header({ page, onOpenSearch }) {
   return (
     <header className="wrap">
       <a className="logo" href="#home">
-        <img src={logo} alt="PMK Nexa Solutions" />
+        <img
+          src={logo}
+          alt="PMK Nexa Solutions"
+          width="642"
+          height="405"
+          loading="eager"
+          decoding="async"
+        />
       </a>
 
       <nav id="links" className={open ? 'open' : ''}>

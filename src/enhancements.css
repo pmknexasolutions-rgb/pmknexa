@@ -1,10 +1,41 @@
 /* Scoped Stage 2 UI enhancements preserving pmknexa light theme and tokens */
 
+/* Global accessible keyboard focus indicators (mouse clicks stay clean) */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+footer a:focus-visible,
+footer button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.fields input:focus-visible,
+.fields textarea:focus-visible,
+.fields select:focus-visible,
+.search:focus-visible,
+.newsletterRow input:focus-visible {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(3, 77, 169, 0.14);
+}
+
 /* Header actions & search trigger */
 .headerActions {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.logo img {
+  height: auto;
 }
 
 header .btn {
@@ -30,7 +61,11 @@ header .btn {
   border-color: var(--blue);
   color: var(--blue);
   background: #edf5ff;
-  outline: none;
+}
+
+.searchTrigger:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .searchTrigger svg {
@@ -112,7 +147,11 @@ header .btn {
   background: var(--blue);
   color: white;
   border-color: var(--blue);
-  outline: none;
+}
+
+.modalClose:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .modalBody {
@@ -126,6 +165,12 @@ header .btn {
   gap: 10px;
   padding: 14px 18px;
   border-bottom: 1px solid #e6eef7;
+  transition: box-shadow .18s var(--ease), background-color .18s var(--ease);
+}
+
+.searchModalBar:has(.searchModalInput:focus-visible) {
+  background: #f8fbff;
+  box-shadow: inset 0 0 0 2px var(--blue);
 }
 
 .searchModalBar svg {
@@ -145,8 +190,14 @@ header .btn {
   cursor: text;
 }
 
-.searchModalInput:focus {
+.searchModalInput:focus:not(:focus-visible) {
   outline: none;
+}
+
+.searchModalInput:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .searchResultsList {
@@ -169,11 +220,16 @@ header .btn {
 }
 
 .searchResultItem:hover,
-.searchResultItem:focus-visible {
-  background: #f3f8ff;
-  border-color: #d6e6f8;
+.searchResultItem:focus-visible,
+.searchResultItem.isSelected {
+  background: #eef5ff;
+  border-color: #b7d2f3;
   color: var(--blue);
-  outline: none;
+}
+
+.searchResultItem:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
 }
 
 .searchResultItem strong {
@@ -182,7 +238,8 @@ header .btn {
   color: var(--ink);
 }
 
-.searchResultItem:hover strong {
+.searchResultItem:hover strong,
+.searchResultItem.isSelected strong {
   color: var(--blue);
 }
 

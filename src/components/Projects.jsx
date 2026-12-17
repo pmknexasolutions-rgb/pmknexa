@@ -26,14 +26,18 @@ export default function Projects({ compact = false }) {
       <div className="grid">
         {list.map(p => (
           <article className="project" key={p.id}>
-            <Icon index={projectIndex[projects.indexOf(p)]} />
-            <small>{p.category}</small>
+            <div className="projectHead">
+              <div className="cardIconWrap">
+                <Icon index={projectIndex[projects.indexOf(p)]} />
+              </div>
+              <small className="catChip">{p.category}</small>
+            </div>
             <h3>{p.name}</h3>
             <strong>
               {p.client} · {p.year}
             </strong>
             <p>{p.description}</p>
-            <b>{p.metrics}</b>
+            <b className="projectMetricPill">{p.metrics}</b>
 
             <details>
               <summary>Project scope</summary>

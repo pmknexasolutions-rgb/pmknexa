@@ -63,6 +63,7 @@ export function Process() {
       <div className="path">
         {steps.map(s => (
           <div key={s.title}>
+            <span className="pathStepBadge">Stage {s.step}</span>
             <h3>{s.title}</h3>
             <p>{s.description}</p>
           </div>

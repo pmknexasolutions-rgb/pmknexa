@@ -76,15 +76,16 @@ export default function Planner() {
 
         {offers.map((s, i) => {
           const bench = roiEstimator.serviceOptions[i]?.estSavings
+          const checked = chosen.includes(i)
           return (
-            <label key={s.id} className="check checkRow">
+            <label key={s.id} className={checked ? 'check checkRow isChecked' : 'check checkRow'}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <input
                   type="checkbox"
-                  checked={chosen.includes(i)}
+                  checked={checked}
                   onChange={() =>
                     updateServices(
-                      chosen.includes(i) ? chosen.filter(n => n !== i) : [...chosen, i]
+                      checked ? chosen.filter(n => n !== i) : [...chosen, i]
                     )
                   }
                 />
@@ -177,12 +178,14 @@ export default function Planner() {
           />
         </label>
 
-        <strong>
-          {chosen.length
-            ? chosen.length + ' services · ' + total + ' hours saved over the project'
-            : 'Choose at least one service'}
-        </strong>
-        <small>Illustrative estimate based on your assumptions. Actual savings vary.</small>
+        <div className="plannerEstimateBox">
+          <strong>
+            {chosen.length
+              ? chosen.length + ' services · ' + total + ' hours saved over the project'
+              : 'Choose at least one service'}
+          </strong>
+          <small>Illustrative estimate based on your assumptions. Actual savings vary.</small>
+        </div>
         <div className="ctaActions">
           {chosen.length > 0 && (
             <a

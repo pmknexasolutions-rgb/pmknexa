@@ -9,6 +9,10 @@ function Hero() {
   return (
     <section className="hero wrap">
       <div className="copy">
+        <div className="heroBadge">
+          <span className="pulseDot" aria-hidden="true" />
+          <span>Connected Enterprise Ecosystem</span>
+        </div>
         <svg className="curve" viewBox="0 0 160 70" fill="#75ce44" aria-hidden="true">
           <path d="M159 65Q96 -27 19 34L12 21 1 53 38 48 26 41Q91 -13 159 65M158 57Q107 -13 40 14Q110 -5 158 57" />
         </svg>
@@ -36,23 +40,25 @@ function Hero() {
         </p>
         <div className="actions">
           <a className="btn" href="#services">
-            Explore services
+            Explore services →
           </a>
           <a href="#about">
             <i aria-hidden="true">→</i> About us
           </a>
         </div>
       </div>
-      <img
-        className="art"
-        src={hero}
-        alt="Two business partners shaking hands"
-        width="1149"
-        height="1150"
-        loading="eager"
-        fetchPriority="high"
-        decoding="async"
-      />
+      <div className="heroStage">
+        <img
+          className="art"
+          src={hero}
+          alt="Two business partners shaking hands"
+          width="1149"
+          height="1150"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+        />
+      </div>
     </section>
   )
 }
@@ -77,9 +83,12 @@ export default function Home() {
         <div className="cards">
           {services.map((item, i) => (
             <a key={offers[i].id} href={'#services/' + offers[i].id}>
-              <Icon index={i} />
+              <div className="cardIconWrap">
+                <Icon index={i} />
+              </div>
               <strong>{item.card || offers[i].title}</strong>
               {offers[i].shortDescription}
+              <span className="cardCta">Explore capability →</span>
             </a>
           ))}
           <a className="planCard" href="#planner">
@@ -108,8 +117,15 @@ export default function Home() {
             your suppliers, specialists and deadlines. Based in Visakhapatnam and Rajam, we work
             with businesses and professionals across India.
           </p>
+          <div className="aboutHighlights">
+            {company.executivePillars.map(p => (
+              <span className="infoPill" key={p}>
+                {p}
+              </span>
+            ))}
+          </div>
           <a className="btn" href="#about">
-            Meet PMK
+            Meet PMK →
           </a>
         </Intro>
       </div>
@@ -167,7 +183,7 @@ export default function Home() {
       </div>
 
       <section className="wrap space">
-        <div className="panel ctaBanner">
+        <div className="panel ctaBanner ctaBannerHighlight">
           <div>
             <div className="label">Unified ecosystem</div>
             <h2>{company.tagline}</h2>
@@ -175,7 +191,7 @@ export default function Home() {
           </div>
           <div className="ctaActions">
             <a className="btn" href="#services">
-              Explore services
+              Explore services →
             </a>
             <a className="btnSecondary" href="#contact">
               Connect with us

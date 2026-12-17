@@ -57,11 +57,13 @@ export default function Footer() {
           <a href={'tel:' + company.contact.phone.replace(/\s+/g, '')}>{company.contact.phone}</a>
           <a href={'mailto:' + company.contact.secondaryEmail}>{company.contact.secondaryEmail}</a>
           <a href={'mailto:' + company.contact.email}>{company.contact.email}</a>
-          {Object.entries(social).map(([name, url]) => (
-            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-              {socialLabels[name] || name}
-            </a>
-          ))}
+          <div className="footerSocials">
+            {Object.entries(social).map(([name, url]) => (
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                {socialLabels[name] || name}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
 

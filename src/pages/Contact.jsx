@@ -340,30 +340,81 @@ export default function Contact({ apply, id, brief }) {
           </a>
         ) : (
           <>
-            <a className="more" href="tel:+918688007523">
-              +91 86880 07523
-            </a>{' '}
-            ·{' '}
-            <a href={social.whatsapp} target="_blank" rel="noopener noreferrer">
-              WhatsApp
-            </a>
-            <p>
-              <a href={'mailto:' + company.contact.secondaryEmail}>
-                {company.contact.secondaryEmail}
+            <div className="contactChannels">
+              <a className="contactChannelCard" href="tel:+918688007523">
+                <span className="contactChannelIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </span>
+                <div>
+                  <small>Direct Phone</small>
+                  <strong>+91 86880 07523</strong>
+                </div>
               </a>
-              <br />
-              <a href={'mailto:' + company.contact.email}>{company.contact.email}</a>
-            </p>
+
+              <a
+                className="contactChannelCard"
+                href={social.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="contactChannelIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                </span>
+                <div>
+                  <small>WhatsApp Desk</small>
+                  <strong>Message on WhatsApp ↗</strong>
+                </div>
+              </a>
+
+              <a className="contactChannelCard" href={'mailto:' + company.contact.secondaryEmail}>
+                <span className="contactChannelIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </span>
+                <div>
+                  <small>Official Email</small>
+                  <strong>{company.contact.secondaryEmail}</strong>
+                </div>
+              </a>
+
+              <a className="contactChannelCard" href={'mailto:' + company.contact.email}>
+                <span className="contactChannelIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </span>
+                <div>
+                  <small>Enquiries Desk</small>
+                  <strong>{company.contact.email}</strong>
+                </div>
+              </a>
+            </div>
+
             <p>
               Include your timeline, project size and expected deliverables. Our team aims to
               respond within 24 hours.
             </p>
-            <strong>Office hours</strong>
-            <p>Monday to Saturday, 9 am to 7 pm IST</p>
-            <strong>Head office</strong>
-            <p>{company.contact.headOffice.full}</p>
-            <strong>Branch office</strong>
-            <p>{company.contact.branchOffice.full}</p>
+            <div className="officeBlock">
+              <div className="officeCard">
+                <strong>Office hours</strong>
+                <p>Monday to Saturday, 9 am to 7 pm IST</p>
+              </div>
+              <div className="officeCard">
+                <strong>Head office</strong>
+                <p>{company.contact.headOffice.full}</p>
+              </div>
+              <div className="officeCard">
+                <strong>Branch office</strong>
+                <p>{company.contact.branchOffice.full}</p>
+              </div>
+            </div>
           </>
         )}
       </div>
@@ -378,58 +429,62 @@ export default function Contact({ apply, id, brief }) {
           </label>
         </div>
 
-        <label>
-          Full name
-          <input
-            name="Name"
-            autoComplete="name"
-            maxLength={120}
-            required
-            aria-invalid={Boolean(fieldErrors.name)}
-          />
-          {fieldErrors.name && <span className="fieldError">{fieldErrors.name}</span>}
-        </label>
-
-        {!apply && (
+        <div className={apply ? undefined : 'fieldGrid'}>
           <label>
-            Company
+            Full name
             <input
-              name="Company"
-              autoComplete="organization"
-              maxLength={160}
+              name="Name"
+              autoComplete="name"
+              maxLength={120}
               required
-              aria-invalid={Boolean(fieldErrors.company)}
+              aria-invalid={Boolean(fieldErrors.name)}
             />
-            {fieldErrors.company && <span className="fieldError">{fieldErrors.company}</span>}
+            {fieldErrors.name && <span className="fieldError">{fieldErrors.name}</span>}
           </label>
-        )}
 
-        <label>
-          Email
-          <input
-            name="Email"
-            type="email"
-            autoComplete="email"
-            maxLength={180}
-            required
-            aria-invalid={Boolean(fieldErrors.email)}
-          />
-          {fieldErrors.email && <span className="fieldError">{fieldErrors.email}</span>}
-        </label>
+          {!apply && (
+            <label>
+              Company
+              <input
+                name="Company"
+                autoComplete="organization"
+                maxLength={160}
+                required
+                aria-invalid={Boolean(fieldErrors.company)}
+              />
+              {fieldErrors.company && <span className="fieldError">{fieldErrors.company}</span>}
+            </label>
+          )}
+        </div>
 
-        <label>
-          Phone
-          <input
-            name="Phone"
-            type="tel"
-            autoComplete="tel"
-            pattern=".{7,20}"
-            maxLength={20}
-            required
-            aria-invalid={Boolean(fieldErrors.phone)}
-          />
-          {fieldErrors.phone && <span className="fieldError">{fieldErrors.phone}</span>}
-        </label>
+        <div className="fieldGrid">
+          <label>
+            Email
+            <input
+              name="Email"
+              type="email"
+              autoComplete="email"
+              maxLength={180}
+              required
+              aria-invalid={Boolean(fieldErrors.email)}
+            />
+            {fieldErrors.email && <span className="fieldError">{fieldErrors.email}</span>}
+          </label>
+
+          <label>
+            Phone
+            <input
+              name="Phone"
+              type="tel"
+              autoComplete="tel"
+              pattern=".{7,20}"
+              maxLength={20}
+              required
+              aria-invalid={Boolean(fieldErrors.phone)}
+            />
+            {fieldErrors.phone && <span className="fieldError">{fieldErrors.phone}</span>}
+          </label>
+        </div>
 
         {apply ? (
           <>
@@ -532,6 +587,7 @@ export default function Contact({ apply, id, brief }) {
         </small>
 
         <button type="submit" className="btn" disabled={submitting}>
+          {submitting && <span className="btnSpinner" aria-hidden="true" />}
           {submitting
             ? apply
               ? 'Submitting application...'

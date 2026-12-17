@@ -81,12 +81,23 @@ export default function About() {
           </p>
 
           <div className="officeBlock">
-            <div>
-              <strong>{company.contact.headOffice.title}</strong>
+            <div className="officeCard">
+              <strong>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />
+                </svg>
+                {company.contact.headOffice.title}
+              </strong>
               <p>{company.contact.headOffice.full}</p>
             </div>
-            <div>
-              <strong>{company.contact.branchOffice.title}</strong>
+            <div className="officeCard">
+              <strong>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                  <circle cx="12" cy="11" r="2.2" />
+                </svg>
+                {company.contact.branchOffice.title}
+              </strong>
               <p>{company.contact.branchOffice.full}</p>
             </div>
           </div>
@@ -97,7 +108,7 @@ export default function About() {
         <div className="label">Why PMK</div>
         <h2>What you can expect</h2>
         {benefits.map(b => (
-          <details key={b.title}>
+          <details className="accordionCard" key={b.title}>
             <summary>{b.title}</summary>
             <p>{b.description}</p>
           </details>

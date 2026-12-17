@@ -119,6 +119,7 @@ export default function Unsubscribe({ token = '' }) {
               disabled={submitting}
               onClick={handleConfirmUnsubscribe}
             >
+              {submitting && <span className="btnSpinner" aria-hidden="true" />}
               {submitting ? 'Updating preference...' : 'Confirm unsubscribe'}
             </button>
             <a className="btnSecondary" href="#journal">

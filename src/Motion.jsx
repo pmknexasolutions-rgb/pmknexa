@@ -27,7 +27,7 @@ export function usePageMotion(route) {
       playing.clear()
     }
     if (!preference.matches) {
-      document.querySelectorAll('main .cards > a, .path > div, .landing .intro, .landing .project, .networks > div, .inner .split:not(.contact) > .panel').forEach(el => observer.observe(el))
+      document.querySelectorAll('main .cards > a, .path > div, .landing .intro, .landing .project, .networks > div, .benefitCard, .onboardingCard, .inner .split:not(.contact) > .panel').forEach(el => observer.observe(el))
     }
     preference.addEventListener('change', stop)
     return () => {

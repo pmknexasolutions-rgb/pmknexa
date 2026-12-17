@@ -46,18 +46,25 @@ export default function Services({ id }) {
               href={'#services/' + s.id}
             >
               <Icon index={n} />
-              {services[n].label}
+              <span>{services[n].label}</span>
+              <span className="serviceNum">{s.number}</span>
             </a>
           ))}
         </aside>
 
         <div key={service.id} className="scope">
-          <div className="label">Service overview</div>
+          <div className="label">Service overview · {service.number}</div>
           <h2>{service.title}</h2>
           <p>{service.description}</p>
-          <ul>
+          <ul className="scopeList">
             {service.capabilities.map(c => (
-              <li key={c}>{c}</li>
+              <li key={c}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>{c}</span>
+              </li>
             ))}
           </ul>
           <div className="ctaActions">

@@ -191,32 +191,34 @@ export default function Library({ careers = false }) {
       <section className="wrap space">
         <h2>{careers ? 'Opportunities' : 'Articles'}</h2>
 
-        <div className="searchRow">
-          <input
-            className="search"
-            type="search"
-            aria-label="Search"
-            placeholder={careers ? 'Search by role, skill or location' : 'Search articles'}
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-          />
-          {careers && (
-            <select aria-label="Career track" value={track} onChange={e => setTrack(e.target.value)}>
-              {unique(jobs.map(job => job.track)).map(t => (
-                <option key={t} value={t}>
-                  {t === 'All' ? 'All career tracks' : t}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+        <div className="searchToolbar">
+          <div className="searchRow">
+            <input
+              className="search"
+              type="search"
+              aria-label="Search"
+              placeholder={careers ? 'Search by role, skill or location' : 'Search articles'}
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+            />
+            {careers && (
+              <select aria-label="Career track" value={track} onChange={e => setTrack(e.target.value)}>
+                {unique(jobs.map(job => job.track)).map(t => (
+                  <option key={t} value={t}>
+                    {t === 'All' ? 'All career tracks' : t}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
 
-        <Filters
-          values={items.map(x => x[field])}
-          active={filter}
-          change={setFilter}
-          counts={counts}
-        />
+          <Filters
+            values={items.map(x => x[field])}
+            active={filter}
+            change={setFilter}
+            counts={counts}
+          />
+        </div>
 
         {showSpotlight && (
           <article className="panel featuredStory">
@@ -281,9 +283,13 @@ export default function Library({ careers = false }) {
                 {job.experience} · {job.stipendOrSalary}
               </strong>
               <p>{job.description}</p>
-              <p>{job.skills.join(' · ')}</p>
+              <div className="jobTags" aria-label="Required skills">
+                {job.skills.map(skill => (
+                  <span key={skill}>{skill}</span>
+                ))}
+              </div>
               <a className="btn" href={'#apply/' + job.id}>
-                Apply for this role
+                Apply for this role →
               </a>
             </details>
           ))
@@ -348,6 +354,7 @@ export default function Library({ careers = false }) {
                 aria-invalid={newsletterState?.tone === 'errorNote'}
               />
               <button type="submit" className="btn" disabled={newsletterSubmitting}>
+                {newsletterSubmitting && <span className="btnSpinner" aria-hidden="true" />}
                 {newsletterSubmitting ? 'Subscribing...' : 'Subscribe'}
               </button>
             </form>

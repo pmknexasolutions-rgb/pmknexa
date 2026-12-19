@@ -618,15 +618,6 @@ h2 {
   margin: 16px 0 9px;
 }
 
-.cards a:nth-child(2) {
-  background: linear-gradient(150deg, #1871ce, #034aa5);
-  color: white;
-}
-
-.cards a:nth-child(2) svg {
-  color: #abf581;
-}
-
 #details {
   text-align: left;
   scroll-margin: 40px;

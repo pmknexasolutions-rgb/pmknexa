@@ -114,22 +114,6 @@ export default function About() {
           </details>
         ))}
       </section>
-
-      <Process />
-
-      <section className="wrap space">
-        <div className="label">Our ecosystem</div>
-        <h2>Technology and business networks</h2>
-        <EcosystemDiagram />
-        <div className="networks">
-          {partners.map(p => (
-            <div key={p.name}>
-              <strong>{p.name}</strong>
-              <small>{p.category}</small>
-            </div>
-          ))}
-        </div>
-      </section>
     </>
   )
 }
